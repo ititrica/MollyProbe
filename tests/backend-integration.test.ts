@@ -1,3 +1,4 @@
+import { engineCounts } from '../server/engine-plan';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Miniflare, convertV4MiniflareOptions, Response as MFResponse } from 'miniflare';
 import { build } from 'esbuild';
@@ -52,6 +53,7 @@ beforeAll(async()=>{
   mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-11-28',d1Databases:['DB'],durableObjects:{JOB_QUEUE:'ProbeQueue'},bindings:{APP_ENV:'development',APP_SURFACE:'probe',APP_ADMIN_URL:adminOrigin,APP_RANK_URL:rankOrigin,SURFACE_GATEWAY_SECRET:gatewaySecret,ADMIN_PASSWORD:password},outboundService:async(req:any)=>{
     const url=new URL(req.url);
     if(url.hostname==='cloudflare-dns.com')return new MFResponse(JSON.stringify({Status:0,Answer:[{type:1,data:'8.8.8.8'}]}));
+    if(url.hostname==='bazaarlink.ai')return new MFResponse(JSON.stringify({models:[]}));
     if(url.hostname!=='fixture.example')throw new Error('Unexpected external fetch');
     triedPaths.push(url.pathname);
     if(url.pathname.endsWith('/models')) {
@@ -324,7 +326,7 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     const start=outbound;const result=await request('alice',`/api/runs/${run.id}/step`,{apiKey});expect(result.status).toBe(422);expect(outbound).toBe(start);
   });
   it('runs FIFO jobs after submission, returns all users’ summaries, and isolates raw reports',async()=>{
-    const submit=(user:string,id:string,mode:'quick'|'advanced')=>request(user,mode === 'advanced' ? '/api/runs' : '/api/jobs',{...connection,baseUrl:'https://fixture.example/relay/v1',id,apiKey,mode});
+    const submit=(user:string,id:string,mode:'quick'|'advanced')=>request(user,mode === 'advanced' ? '/api/runs' : '/api/jobs',{...connection,baseUrl:mode==='quick'?'https://fixture.example/relay/v1':'https://fixture.example/complete/v1',id,apiKey,mode});
     const first=crypto.randomUUID(), second=crypto.randomUUID();
     const start=outbound;
     expect((await submit('queued-a',first,'quick')).status).toBe(202);
@@ -344,11 +346,10 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     expect((await request('queued-b',progressUrl)).status).toBe(404);
     const full=(await request('queued-b','/api/runs/'+second)).data;
     expect(quick).toMatchObject({reviewStatus:'approved',queueState:'completed',completed:3,total:3,claimedModel:'gemini-3.8-flash'});
-    expect(full).toMatchObject({reviewStatus:'approved',queueState:'completed',completed:11,total:11,quality:{passed:3,total:4}, capabilityScore:75});
+    expect(full).toMatchObject({reviewStatus:'private',queueState:'completed',completed:engineCounts.advanced,total:engineCounts.advanced,packageId:'Bazaarlinkorg/LLMprobe-engine',fingerprint:{verdict:'insufficient',model:null}});
     expect(quick.completedAt <= full.completedAt).toBe(true);
-    expect(full.results.filter((r:any)=>r.comparison)).toHaveLength(4);
-    expect(full.results.find((r:any)=>r.probeId==='llmmap-1').comparison).toContain('相同参考回答');
-    expect(outbound-start).toBe(14);
+    expect(full.results.some((r:any)=>r.probeId.startsWith('llmmap-'))).toBe(false);
+    expect(outbound-start).toBe(3+engineCounts.advanced+1);
     const feed=(await request('stranger','/api/history')).data.records;
     expect(feed.find((e:any)=>e.id===first).result).toBe(quick.fingerprint.verdict === 'insufficient' ? 'suspected' : quick.fingerprint.verdict);
     expect(JSON.stringify(feed)).not.toContain(apiKey);
@@ -358,12 +359,12 @@ describe('D1-backed private evidence and administrator workflow',()=>{
   it('runs the complete public benchmark and retries only its failed canary',async()=>{
     sampledPrompts.clear();const id=crypto.randomUUID();const start=outbound;
     const modes=(await request('complete-user','/api/job-modes')).data;
-    expect(modes).toMatchObject({quick:3,advanced:11,full:80});
+    expect(modes).toMatchObject(engineCounts);
     expect((await request('complete-user','/api/jobs',{...connection,baseUrl:'https://fixture.example/complete/v1',id,apiKey,mode:'full'})).status).toBe(202);
     await expect.poll(async()=>(await db.prepare('SELECT status FROM runs WHERE id=?').bind(id).first<{status:string}>())?.status,{timeout:35000,interval:100}).toBe('completed');
     const run=(await request('complete-user','/api/runs/'+id)).data;
-    expect(run).toMatchObject({mode:'full',completed:80,total:80,parallel:false});
-    expect(outbound-start,JSON.stringify(run.sampling.filter((s:any)=>s.attempt>1))).toBe(81);
+    expect(run).toMatchObject({mode:'full',completed:engineCounts.full,total:engineCounts.full,parallel:false});
+    expect(outbound-start,JSON.stringify(run.sampling.filter((s:any)=>s.attempt>1))).toBe(engineCounts.full+1);
     expect(run.results.find((r:any)=>r.probeId==='canary:math-mul').status).toBe('passed');
     expect(run.sampling.find((s:any)=>s.name==='Canary · math-mul').attempt).toBe(2);
     expect(run.benchmark.ungraded).toBeGreaterThan(0);

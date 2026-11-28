@@ -9,7 +9,7 @@ import { discoverModels, sampleLm } from './lm-provider';
 export { ProbeQueue } from './queue';
 export { StatusCollector } from './status/collector';
 import { publicHistory, restoreJobMode } from './jobs';
-import { bazaarChecks } from './bazaar-check';
+import { engineCounts, engineVersion } from './engine-plan';
 import { automaticReviewStatements, leaderboard, rankingOutcome, refreshReview } from './leaderboard';
 import { extraChecks } from './full-check';
 import { applicationConfig, assertSurfaceOrigin, isApiRouteAllowed, resolveSurfaceContext, type SurfaceEnv, type SurfaceContext } from './surfaces';
@@ -47,7 +47,7 @@ async function config(db: D1Database): Promise<SiteConfig> {
 
   const saved = item ? JSON.parse(item.value) : {};
   if (saved.siteName === '茉莉鉴模型') saved.siteName = 'MollyProbe';
-  return { siteName: 'MollyProbe', announcement: '', ...saved, minRankingSamples: 1, probeCount: 3 + extraChecks + bazaarChecks, quickProbeCount: 3 };
+  return { siteName: 'MollyProbe', announcement: '', ...saved, minRankingSamples: 1, probeCount: engineCounts.full, quickProbeCount: 3 };
 }
 function updateMetrics(run: StoredRun) {
   if (run.packageId === bankId) {
@@ -165,7 +165,7 @@ app.get('/api/history', async c => {
   const hash = cookie && /^[a-f0-9]{64}$/.test(cookie) ? await digest(cookie) : null;
   return c.json({records:await publicHistory(c.env.DB,hash)},200,{'Cache-Control':'private, no-store'});
 });
-app.get('/api/job-modes', c => c.json({quick:3,advanced:3+extraChecks,full:3+extraChecks+bazaarChecks,version:lmPackage.version}));
+app.get('/api/job-modes', c => c.json({...engineCounts,version:engineVersion}));
 app.on('POST', ['/api/jobs','/api/runs'], async c => {
   const input = jobSchema.parse(await jsonBody(c));
   input.baseUrl = normalizeBaseUrl(input.baseUrl);

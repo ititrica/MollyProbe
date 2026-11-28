@@ -11,7 +11,7 @@ export type ProbeCategory = 'format' | 'reasoning' | 'instruction' | 'context' |
 export interface Probe {
   id: string; name: string; category: ProbeCategory; description: string;
   prompt: string; system: string; expected: string; checker: 'fingerprint' | 'quality' | 'behavior' | 'bazaar';
-  stage?: 'advanced' | 'full';
+  stage?: import('./detection-plan').ProbeStage;
   benchmarkId?: string;
   neutral?: boolean;
   media?: { kind: 'image' | 'pdf'; dataB64: string; mediaType: string };
@@ -25,11 +25,11 @@ export interface ProbeResult {
   response: string; expected: string; passed: boolean; latencyMs: number;
   inputTokens: number | null; outputTokens: number | null;
   reportedModel: string | null; error?: string; comparison?: string;
-  transport?: { protocol: Protocol; streamed: boolean; cache?: string; sse?: boolean; reasoning: boolean };
+  transport?: { protocol: Protocol; streamed: boolean; cache?: string; sse?: boolean; reasoning: boolean; channel?: string; ttftMs?: number; nativeRefusal?: boolean; truncated?: boolean };
 }
 export const maxSampleAttempts = 3;
 export interface SampleProgress {
-  stage?: 'advanced' | 'full';
+  stage?: import('./detection-plan').ProbeStage;
   name: string;
   state: 'pending' | 'requesting' | 'receiving' | 'retrying' | 'done' | 'error' | 'stopped';
   attempt: number;
@@ -46,6 +46,9 @@ export interface Run {
   queueError?: string;
   quality?: { passed: number; total: number };
   benchmark?: { version: string; low: number; high: number; graded: number; ungraded: number; observed: number; failedRequests: number };
+  identity?: { engine: string; status: string; family: string | null; confidence: string; referenceModels: number; referenceStatus: string; referenceSnapshot?: {hash:string;fetchedAt:string};
+    v3h: { policy: string | null; samples: number; abstained: boolean; strongPass: boolean; staleBaselines: string[] } | null;
+    knowledge: { candidate: string | null; abstained: boolean }; degradation: { passed: number; total: number; status: 'healthy' | 'degraded' | 'failed' | 'insufficient' } };
 
   id: string; providerName: string; baseUrl: string; model: string; protocol: Protocol | 'auto';
   suite: Suite; suiteVersion: string; baselineId: string | null; baselineName: string | null;

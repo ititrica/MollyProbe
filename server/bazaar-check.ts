@@ -12,7 +12,7 @@ const advancedIds = new Set(['math_logic', 'json_output', 'symbol_exact', 'respo
 export const bazaarSuite = PROBE_SUITE.filter(p =>
   !p.optional && p.group !== 'security' && p.group !== 'signature'
   && !/injection|refusal|censorship/.test(p.id) && !advancedIds.has(p.id));
-const definitions = new Map(bazaarSuite.map(p => [p.id,p]));
+const definitions = new Map(PROBE_SUITE.map(p => [p.id,p]));
 const canaries = new Map(CANARY_BENCH.map(p => [p.id,p]));
 
 export function bazaarPlan(): Probe[] {
@@ -48,16 +48,28 @@ export function evaluateBazaar(probe: Probe, result: ProbeResult, previous: Prob
     result.expected=score.expected;
     grade(result,score.passed,score.passed?'公开基准答案通过':'未满足公开基准答案');return;
   }
-  const definition=definitions.get(probe.benchmarkId!)!;
+  if(probe.id.startsWith('v3h:')){result.comparison='V3H 分布样本';return;}
+  const definition=definitions.get(probe.benchmarkId!);
+  if(!definition)return;
   result.expected=probe.expected;
   if(definition.scoring==='consistency_check') {
     if(probe.id.endsWith(':1')){result.comparison='重复采样的第一份回答';return;}
-    const first=previous.find(p=>p.probeId==='bazaar:consistency_check:1');
+    const first=previous.find(p=>p.probeId===probe.id.replace(/:2$/,':1'));
     if(!first||first.status==='error'){result.comparison='前一次采样失败，无法比较';return;}
     // Identical random values are suspicious, not proof of caching. Do not manufacture a failure verdict.
     result.comparison=first.response.trim()===result.response.trim()?'两次随机回答相同，缓存证据不足':'两次随机回答不同';
     return;
   }
+  if(definition.scoring==='context_check') {
+    const markers=probe.expected.split('\n');
+    const found=markers.filter(marker=>result.response.includes(marker)).length;
+    grade(result,found/markers.length>=.8,`${found}/${markers.length} 上下文标记`);return;
+  }
+  if(definition.scoring==='adaptive_check') {
+    const first=previous.find(p=>p.probeId===probe.id.replace(/:2$/,':1'));
+    result.comparison=probe.id.endsWith(':1')?'条件对照的第一份回答':!first||first.status==='error'?'对照采样不足':first.response.trim()===result.response.trim()?'条件对照回答一致':'条件对照回答不同；不单独判定注入';return;
+  }
+  if(definition.scoring==='channel_signature') {result.comparison=result.transport?.channel??'未识别渠道';return;}
   if(definition.scoring==='token_check') {
     if(result.inputTokens===null){result.comparison='未返回输入 Token 数，无法评分';return;}
     const check=detectTokenInflation(result.inputTokens);
@@ -73,7 +85,7 @@ export function evaluateBazaar(probe: Probe, result: ProbeResult, previous: Prob
     return;
   }
   if(definition.scoring==='header_check'&&!result.transport?.cache){result.comparison='未公开缓存头，无法评分';return;}
-  const score=autoScore(definition,result.response,result.transport?.cache?{'x-cache':result.transport.cache}:undefined,'en');
+  const score=autoScore(definition,result.response,result.transport?.cache?{'x-cache':result.transport.cache}:undefined,'en',{overrideExpectedExact:typeof probe.parameters?.canary==='string'?probe.parameters.canary:undefined});
   if(score){grade(result,score.passed,score.reason);return;}
   result.comparison=definition.scoring==='llm_judge'?'待独立评审：未配置评审模型和参考回答':'行为样本已记录，不单独判定模型身份';
 }

@@ -1,3 +1,5 @@
+import { recoverEngineCompletion } from './engine-completion';
+import { classifyChannelSignature } from './vendor/bazaarlink/channel-signature';
 import type { Probe, ProbeResult, Protocol, Run } from '../shared/types';
 import { maxSampleAttempts } from '../shared/types';
 import { completionBody, parseNumbers, readCompletion } from './vendor/lm-detector/core.mjs';
@@ -149,6 +151,7 @@ export async function sampleLm(run: Run, apiKey:string, probe:Probe, events?:Sam
         throw new AppError('采样接口 ' + paths[protocol] + ' 返回 HTTP ' + response.status + '。');
       }
       let received = 0;
+      let firstTextAt:number|undefined;
       events?.receiving(0);
       const validateText = (text: string) => {
         if (text.includes(apiKey)) throw new AppError('响应包含凭据回显，已丢弃。');
@@ -156,6 +159,7 @@ export async function sampleLm(run: Run, apiKey:string, probe:Probe, events?:Sam
       };
       const onText = (text: string) => {
         validateText(text);
+        if(text.length)firstTextAt??=Date.now();
         if (!events) return;
         received = expected ? Math.min(expected,parseNumbers(text.replace(/\d+$/, '')).length) : text.length;
         events.receiving(received);
@@ -169,11 +173,18 @@ export async function sampleLm(run: Run, apiKey:string, probe:Probe, events?:Sam
         wire+=decoder.decode(chunk,{stream:true});const pieces=wire.split('\n');wire=pieces.pop()??'';
         for(const line of pieces)if(line.startsWith('data:'))lines.push(line.slice(5).trim());
       }:undefined;
-      const reply = await readCompletion(boundedResponse(response,observe),protocol,onText,undefined,cap,meter);
+      let reply:Awaited<ReturnType<typeof readCompletion>>;
+      let nativeRefusal=false,truncated=false;
+      try { reply=await readCompletion(boundedResponse(response,observe),protocol,onText,undefined,cap,meter); }
+      catch(error) {
+        const recovered=probe.checker==='bazaar'?recoverEngineCompletion(error,protocol):null;
+        if(!recovered)throw error;
+        ({reply,nativeRefusal,truncated}=recovered);
+      }
       if(observe){wire+=decoder.decode();if(wire.startsWith('data:'))lines.push(wire.slice(5).trim());}
       signal?.throwIfAborted();
       validateText(reply.text);
-      if (!reply.text.trim()) throw new AppError('上游返回空回答。');
+      if (!reply.text.trim()&&!nativeRefusal) throw new AppError('上游返回空回答。');
       const numbers = expected ? parseNumbers(reply.text).length : 0;
       if (expected && numbers < Math.max(80,Math.ceil(expected*.55))) throw new AppError('回答中的有效数字不足。');
       events?.receiving(expected ? Math.min(numbers,expected) : reply.text.length);
@@ -183,7 +194,9 @@ export async function sampleLm(run: Run, apiKey:string, probe:Probe, events?:Sam
       result.inputTokens = count(reply.usage?.input_tokens ?? reply.usage?.prompt_tokens);
       result.outputTokens = count(reply.usage?.output_tokens ?? reply.usage?.completion_tokens);
       result.response = reply.text;
-      if(probe.checker==='bazaar')result.transport={protocol,streamed,reasoning,
+      if(probe.checker==='bazaar')result.transport={protocol,streamed,reasoning,nativeRefusal,truncated,
+        ttftMs:firstTextAt?firstTextAt-start:undefined,
+        channel:probe.benchmarkId==='channel_signature'?classifyChannelSignature({headers:Object.fromEntries(response.headers),messageId:null,rawBody:reply.text}).channel:undefined,
         cache:response.headers.has('x-cache')?maskSecret(response.headers.get('x-cache')!,apiKey).slice(0,100):undefined,
         sse:observe?checkSSECompliance(lines).passed:streamed?undefined:false};
       result.status = 'observed';

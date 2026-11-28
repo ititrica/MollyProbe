@@ -7,23 +7,25 @@
 
 ## Ikaleio/lm-detector
 
-新检测采用 MIT 许可的公开数字指纹库，固定版本为 [643587185bf9c54b0c94ec6b2bed600f764177ec](https://github.com/Ikaleio/lm-detector/tree/643587185bf9c54b0c94ec6b2bed600f764177ec)。Copyright (c) 2026 xqy2006。项目保留[完整许可](server/vendor/lm-detector/LICENSE)。
+快速检测采用 MIT 许可的公开数字指纹库，固定版本为 [643587185bf9c54b0c94ec6b2bed600f764177ec](https://github.com/Ikaleio/lm-detector/tree/643587185bf9c54b0c94ec6b2bed600f764177ec)。Copyright (c) 2026 xqy2006。项目保留[完整许可](server/vendor/lm-detector/LICENSE)。
 
 - `server/vendor/lm-detector/shared_detector.bin` 是该提交的原始检测器权重，SHA-256 为 `72002fd126b9be41bfab515199c07f416e66a18a9e1b529383864d42f4f8453c`。
 - `bank.json` 按上游 SDK 使用的字段保留 77 个参考模型的元数据。`core.mjs` 从该提交的共享实现打包，含题目生成、数字解析、请求格式、响应解析和指纹评分。
 - 上游将 `gpt-6-astra` 和 `gpt-6.1-sol` 合并为同一指纹类别，内部 ID 为 `gpt-6-astra`。MollyProbe 按该类别比较请求名，并在报告中显示上游类别名称。[上游数据变更记录](https://github.com/Ikaleio/lm-detector/blob/643587185bf9c54b0c94ec6b2bed600f764177ec/docs/content/docs/reference/data.mdx#L210-L212)
 - `tests/fixtures/lm-haiku-outputs.json` 来源为同一提交 `sdk/conformance/analyze.json` 的首组对照输入，仅用于本地测试。
 
-## 高级测试题目与参考回答
+## 历史高级测试题目与参考回答
 
 - 质量与格式的四道原题取自 [BazaarLink LLMprobe-engine 固定版本](https://github.com/Bazaarlinkorg/LLMprobe-engine/blob/fdd5300b1320cc2a59732fbc35b8b07e481fe25b/src/probe-suite.ts)。本地保留[上游许可声明](server/vendor/full-check/BazaarLink-LICENSE)和 [AGPL-3.0 全文](server/vendor/full-check/AGPL-3.0.txt)。MollyProbe 独立执行这四项，对数学时间、JSON 字段类型和原文回传使用确定性校验。结果按项展示。
 - 行为问题来自 [LLMmap 固定版本](https://github.com/pasquini-dario/LLMmap/tree/f661d550e3409d1bdf7e00b34bcec15296c5215e)。使用 `data/pretrained_models/default/conf.json` 的问题索引 2、3、4、6（从零计数），取 `data/datasets/default_dataset.jsonl` 的 train 行中这四个问题的参考回答。按空白归一并计算 SHA-256，保留匹配的原始模型标签。报告展示逐题文本相同的模型；数字指纹承担模型识别。未使用其完整的八题神经网络推理器。详见 [MIT 许可](server/vendor/full-check/LLMmap-LICENSE)。
 
-## LLMprobe-engine 完整基准
+## LLMprobe-engine 高级与完整基准
 
-`server/vendor/bazaarlink/` 保留上游 v0.11.0 的题目、原始多模态素材、Canary 题库和评分函数，固定提交 `fdd5300b1320cc2a59732fbc35b8b07e481fe25b`。Copyright 2026 BazaarLink。根 LICENSE 和包元数据声明 AGPL-3.0；部分历史源码头仍写 MIT，保留原文并以根许可分发。见 [上游声明](server/vendor/bazaarlink/LICENSE)、[完整 AGPL-3.0](LICENSE)、[适配与排除项](docs/BENCHMARKS.md)。
+`server/vendor/bazaarlink/` 保留上游 v0.11.0 的题目、原始多模态素材、Canary 题库、V2/V3/V3E/V3F/IKP/V4/V3H 分类器及公开静态基准，固定提交 `fdd5300b1320cc2a59732fbc35b8b07e481fe25b`。Copyright 2026 BazaarLink。根 LICENSE 和包元数据声明 AGPL-3.0；部分历史源码头仍写 MIT，保留原文并以根许可分发。见 [上游声明](server/vendor/bazaarlink/LICENSE)、[完整 AGPL-3.0](LICENSE)、[计划与适配说明](docs/BENCHMARKS.md)。
 
 历史 meow 数据、移植评分器及其对照题库未包含在本开源版本；旧报告仍可读取，不能继续执行旧采样。
+
+上游文件仅清理两个文件末尾空行；原始 `context-check.ts` 仅增加生成器导出，以支持每次请求独立排队和重试。`tests/upstream/` 保留四组上游回归测试，仅改动导入路径。IKP 公开 API 原始语料不再分发；运行时读取规则见检测基准文档。
 
 ## Panel UI
 

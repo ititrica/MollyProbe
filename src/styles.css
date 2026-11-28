@@ -497,6 +497,8 @@ html[data-scrolling] {
 .detector-preset-row .preset-trigger { min-width: 60px; max-width: 150px; flex-shrink: 1; }
 .detection-mode-tabs { --mode-color: #447fb5; min-width: 0; flex-shrink: 0; }
 :root.dark .detection-mode-tabs { --mode-color: #649ed0; }
+.detection-mode-tabs[data-mode="full"] { --mode-color: #c74646; }
+:root.dark .detection-mode-tabs[data-mode="full"] { --mode-color: #b93e46; }
 .detection-mode-tabs[data-mode="quick"] { --mode-color: var(--primary); }
 .detection-mode-tabs [data-slot="tabs-list"] { height: 32px; padding: 3px; border-radius: 8px; }
 .detection-mode-tabs [data-slot="tabs-trigger"] { font-size: 13px; font-weight: 500; line-height: 18px; padding: 3px 12px; border-radius: 5px; }
@@ -564,6 +566,7 @@ html[data-scrolling] {
   padding: 0;
   list-style: none;
 }
+.sample-marks:not([data-mode="quick"]) { width: min(100%, 260px); }
 .sample-marks li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-width: 0; text-align: start; }
 .sample-marks .status-mark { gap: 6px; white-space: nowrap; }
 .sample-marks .status-mark__label, .sample-marks small { font-size: 13px; line-height: 20px; }

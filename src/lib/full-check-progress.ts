@@ -21,3 +21,19 @@ export function fullCheckProgress(mode:DetectionMode, run?:RunProgress, starting
   if(run.queueState==='completed')return {status:'failed',progress};
   return {status:run.queueState==='queued'?'pending':'running',progress};
 }
+
+/** Category progress is based on settled calls in this plan only. A retry does
+ * not move the denominator, and later categories stay pending until started. */
+export function stageProgress(stage: import('../../shared/detection-plan').EngineStage, run?:RunProgress):{
+  status:StatusMarkStatus; progress?:number;
+} {
+  const samples=run?.sampling?.filter(s=>s.stage===stage)??[];
+  if(!samples.length)return {status:'pending'};
+  const settled=samples.filter(s=>s.state==='done'||s.state==='error').length;
+  const progress=settled/samples.length;
+  if(settled===samples.length)return {status:samples.some(s=>s.state==='error')?'failed':'done',progress:1};
+  if(run?.queueState==='cancelled'||samples.some(s=>s.state==='stopped'))return {status:'cancelled',progress};
+  if(run?.queueState==='failed')return {status:'failed',progress};
+  const active=samples.some(s=>['requesting','receiving','retrying'].includes(s.state));
+  return active||settled?{status:'running',progress}:{status:'pending'};
+}

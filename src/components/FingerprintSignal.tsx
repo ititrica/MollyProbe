@@ -5,7 +5,8 @@ import { lmClassName } from "../../shared/lm-identity";
 import { maxSampleAttempts, type RunProgress, type SampleProgress } from "../../shared/types";
 import type { DetectionMode } from "../../shared/jobs";
 import { api, ApiError } from "../lib/api";
-import { fullCheckProgress } from "../lib/full-check-progress";
+import { engineStages, modeStages } from '../../shared/detection-plan';
+import { stageProgress } from "../lib/full-check-progress";
 
 import { useBloubBehavior } from "../lib/useBloubBehavior";
 import { bloubOutcome } from "../lib/bloub-behavior";
@@ -118,8 +119,8 @@ export default function FingerprintSignal({ mode, runId, visible, submitting, pa
     outcome:bloubOutcome(current),finishedAt:noticeStart});
   if (!visible) return null;
   const failures = samples.filter(s => s.state === "error").length;
-  const fullCheck = samples.slice(3).find(s => markStatus[s.state] === "running");
-  const stages = (['advanced','full'] as const).map(stage => ({stage,...fullCheckProgress(mode,current,working,stage)}));
+  const fullCheck = (mode==='quick'?[]:samples).find(s => markStatus[s.state] === "running");
+  const stages = modeStages[mode].map(stage => ({stage,...stageProgress(stage,current)}));
   const fingerprint = current?.fingerprint;
   const candidate = fingerprint?.model ? lmClassName(fingerprint.model) : undefined;
   const resultDetail = candidate && !working && phase !== "paused"
@@ -138,8 +139,8 @@ export default function FingerprintSignal({ mode, runId, visible, submitting, pa
           <strong className="fingerprint-state">{t(labels[phase])}</strong>
           {detail && <p className="fingerprint-detail">{detail}</p>}
         </div>
-        <ul className="sample-marks" aria-label={t("检测进度")}>
-          {[0,1,2].map(index => {
+        <ul className="sample-marks" data-mode={mode} aria-label={t("检测进度")}>
+          {(mode==='quick'?[0,1,2]:[]).map(index => {
             const sample = samples[index];
             // Old reports may only have the overall verdict. A conclusive verdict requires all three.
             const fallback = phase === "match" || phase === "mismatch" ? "done" : "pending";
@@ -154,10 +155,10 @@ export default function FingerprintSignal({ mode, runId, visible, submitting, pa
             </li>;
           })}
           {stages.map(({stage,status,progress}) => <li className="comprehensive-check" key={stage}>
-            <StatusMark status={status} progress={progress} label={t(stage === "advanced" ? "高级测试" : "完整测试")} size={19} fontSize={13}
+            <StatusMark status={status} progress={progress} label={t(engineStages[stage])} size={19} fontSize={13}
               color={status === "running" ? "var(--brand-accent-ink)" : "var(--foreground)"}
               doneColor="var(--brand-accent-ink)" errorColor="var(--destructive)" strike={false}/>
-            <small>{status === "skipped" ? t("无需测试") : status === "done" ? t("测试完成") : progress === undefined ? t("等待测试") : `${Math.floor(progress * 100)}%`}</small>
+            <small>{status === "done" ? t("测试完成") : status === "failed" ? t("采样失败") : status === "cancelled" ? t("已停止") : status === "pending" ? t("等待测试") : `${Math.floor((progress??0) * 100)}%`}</small>
           </li>)}
         </ul>
         {fullCheck && <p className="full-check-progress">

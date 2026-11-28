@@ -35,6 +35,7 @@ export default function Report({
   const [visible, setVisible] = useState(12);
   const fingerprint = run.fingerprint;
   const isLm = run.packageId === "ikaleio/lm-detector";
+  const isEngine = run.packageId === "Bazaarlinkorg/LLMprobe-engine";
   const candidates = Object.entries(fingerprint?.matches || {}).sort(
     (a, b) => b[1] - a[1],
   );
@@ -51,7 +52,7 @@ export default function Report({
         ...run,
         demo,
         notice:
-          isLm ? t("LM Fingerprint Detector · MIT。置信度仅用于参考库内比较。") : t("历史 meow 指纹，PolyForm Noncommercial 1.0.0。"),
+          isEngine ? "LLMprobe-engine · AGPL-3.0. Reference-relative evidence, not identity probability." : isLm ? t("LM Fingerprint Detector · MIT。置信度仅用于参考库内比较。") : t("历史 meow 指纹，PolyForm Noncommercial 1.0.0。"),
       },
       `MollyProbe-${run.id}.json`,
     );
@@ -124,6 +125,12 @@ export default function Report({
         {run.mode && run.mode !== "quick" && <div className="flex items-baseline justify-between rounded-xl border border-border px-5 py-3">
           <span className="text-sm">{t("能力与格式检查")}</span><strong>{run.quality?.passed ?? 0} / {run.quality?.total ?? 0}{t("项通过")}</strong>
         </div>}
+        {run.identity && <div className="rounded-xl border border-border px-5 py-3 text-sm space-y-2">
+          <div className="flex justify-between gap-3"><span>LLMprobe-engine</span><span>{run.identity.family ?? "—"}</span></div>
+          <div className="flex justify-between gap-3"><span>{t("固有知识探针")}</span><span>{run.identity.referenceModels ? t("{0} 个参考模型",{0:run.identity.referenceModels}) : t("参考数据不可用")}</span></div>
+          <div className="flex justify-between gap-3"><span>{t("V3H 指纹")}</span><span>{run.identity.v3h?.strongPass ? t("通过判定阈值") : run.identity.v3h?.policy ? t("证据不足") : t("无适用基准")}</span></div>
+          <div className="flex justify-between gap-3"><span>{t("智力基准通过项")}</span><span>{run.identity.degradation.passed} / {run.identity.degradation.total} · {t({healthy:"正常",degraded:"降智风险",failed:"未通过",insufficient:"数据不足"}[run.identity.degradation.status])}</span></div>
+        </div>}
         {run.benchmark && <div className="rounded-xl border border-border px-5 py-3 space-y-1">
           <div className="flex items-baseline justify-between gap-3 text-sm"><span>{t("基准评分范围")}</span>
             <strong>{run.benchmark.low}–{run.benchmark.high} / 100</strong></div>
@@ -131,7 +138,7 @@ export default function Report({
         </div>}
         <Alert variant="plain" tone={verdictTone}>
           <Alert.Icon />
-          <Alert.Title>{isLm && fingerprint?.model ? (verdict === "insufficient" ? t("首位候选") : t(verdictNames[verdict])) + " · " + lmClassName(fingerprint.model) : t(verdictNames[verdict])}</Alert.Title>
+          <Alert.Title>{(isLm || isEngine) && fingerprint?.model ? (verdict === "insufficient" ? t("首位候选") : t(verdictNames[verdict])) + " · " + lmClassName(fingerprint.model) : t(verdictNames[verdict])}</Alert.Title>
           <Alert.Description>{run.evidence}</Alert.Description>
         </Alert>
 

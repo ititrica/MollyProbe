@@ -1,5 +1,7 @@
 import { AppError } from './security';
 import { evaluateFull } from './full-check';
+import { enginePackage } from './engine-plan';
+import { loadEngineReferences } from './engine-identity';
 import { evaluateBazaar } from './bazaar-check';
 import { sampleLm } from './lm-provider';
 import { newJob, pendingSamples, scoreJob, restoreJobMode, type JobInput, type StoredJob } from './jobs';
@@ -94,7 +96,9 @@ export class ProbeQueue {
     try {
       if(!controller.signal.aborted&&!job.queueError) {
         await this.sampleBatch(job,key!,lock,controller.signal);
-        scoreJob(job);
+        const references=job.packageId===enginePackage&&job.completed===job.total&&job.results.some(r=>r.status!=='error')&&!controller.signal.aborted
+          ? await loadEngineReferences():undefined;
+        scoreJob(job,references);
         if(job.completed===job.total&&job.results.every(result=>result.status==='error'))
           job.queueError=job.results[0].error||'上游请求失败。';
       }
