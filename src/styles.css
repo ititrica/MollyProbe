@@ -493,7 +493,7 @@ html[data-scrolling] {
 .detection-options [data-slot="label"] { font-size: 13px; font-weight: 500; line-height: 18px; }
 .detection-options [data-slot="switch"] { --switch-thumb: #fff; }
 .detection-options [data-slot="switch-thumb"] { background-color: #fff; }
-.detector-preset-row { display: flex; align-items: center; gap: 8px; }
+.detector-preset-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .detector-preset-row .preset-trigger { min-width: 60px; max-width: 150px; flex-shrink: 1; }
 .detection-mode-tabs { --mode-color: #447fb5; min-width: 0; flex-shrink: 0; }
 :root.dark .detection-mode-tabs { --mode-color: #649ed0; }
