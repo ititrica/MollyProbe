@@ -1,0 +1,67 @@
+[
+  {
+    "id": "deepseek",
+    "path": "/brands/deepseek.ico",
+    "source": "https://www.deepseek.com/favicon.ico"
+  },
+  {
+    "id": "kimi",
+    "path": "/brands/kimi.ico",
+    "source": "https://www.kimi.com/favicon.ico"
+  },
+  {
+    "id": "openai",
+    "path": "/brands/openai.svg",
+    "source": "https://openai.com/favicon.svg"
+  },
+  {
+    "id": "anthropic",
+    "path": "/brands/anthropic.ico",
+    "source": "https://www.anthropic.com/favicon.ico"
+  },
+  {
+    "id": "minimax",
+    "path": "/brands/minimax.ico",
+    "source": "https://www.minimax.io/favicon.ico"
+  },
+  {
+    "id": "xai",
+    "path": "/brands/xai.ico",
+    "source": "https://x.ai/favicon.ico"
+  },
+  {
+    "id": "cohere",
+    "path": "/brands/cohere.png",
+    "source": "https://cohere.com/apple-touch-icon.png"
+  },
+  {
+    "id": "perplexity",
+    "path": "/brands/perplexity.ico",
+    "source": "https://www.perplexity.ai/favicon.ico"
+  },
+  {
+    "id": "mistral",
+    "path": "/brands/mistral.ico",
+    "source": "https://mistral.ai/favicon.ico"
+  },
+  {
+    "id": "github",
+    "path": "/brands/github.png",
+    "source": "https://github.com/fluidicon.png"
+  },
+  {
+    "id": "cursor",
+    "path": "/brands/cursor.ico",
+    "source": "https://cursor.com/marketing-static/favicon-light.ico"
+  },
+  {
+    "id": "windsurf",
+    "path": "/brands/windsurf.svg",
+    "source": "https://devin.ai/favicon.svg"
+  },
+  {
+    "id": "google",
+    "path": "/brands/google.ico",
+    "source": "https://www.google.com/favicon.ico"
+  }
+]

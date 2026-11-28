@@ -1,0 +1,79 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mollyprobe",
+  "main": "dist/server/cloudflare.js",
+  "compatibility_date": "2026-11-28",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "probe.example.com",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "dist/client",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/branding/*",
+      "!/brands/*",
+      "!/licenses/*",
+      "!/favicon.ico"
+    ]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "JOB_QUEUE",
+        "class_name": "ProbeQueue"
+      },
+      {
+        "name": "STATUS_COLLECTOR",
+        "class_name": "StatusCollector"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "queue-v1",
+      "new_sqlite_classes": [
+        "ProbeQueue"
+      ]
+    },
+    {
+      "tag": "status-v1",
+      "new_sqlite_classes": [
+        "StatusCollector"
+      ]
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mollyprobe-production",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "vars": {
+    "APP_ENV": "production",
+    "APP_LAYOUT": "unified",
+    "APP_SURFACE": "probe",
+    "APP_PROBE_URL": "https://probe.example.com",
+    "PUBLIC_SITE_URL": "https://probe.example.com",
+    "SEO_INDEXING": "true",
+    "GOOGLE_SITE_VERIFICATION": "",
+    "BING_SITE_VERIFICATION": "",
+    "TRUST_SITES_IDENTITY": "false"
+  },
+  "observability": {
+    "enabled": false
+  }
+}

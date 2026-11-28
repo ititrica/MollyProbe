@@ -1,0 +1,23 @@
+import type { DetectionMode } from '../../shared/jobs';
+import type { RunProgress } from '../../shared/types';
+import type { StatusMarkStatus } from '../components/StatusMark';
+
+/** Count settled requests, never retries or interrupted requests. Legacy reports
+ * have eight advanced checks after the three fingerprint samples. */
+export function fullCheckProgress(mode:DetectionMode, run?:RunProgress, starting=false, stage:'advanced'|'full'='advanced'):{
+  status:StatusMarkStatus; progress?:number;
+} {
+  if(mode==='quick'||stage==='full'&&mode!=='full')return {status:'skipped'};
+  if(!run)return starting?{status:'running',progress:0}:{status:'pending'};
+  const tagged=run.sampling?.some(s=>s.stage);
+  const offset=stage==='advanced'?3:11;
+  const total=tagged?run.sampling!.filter(s=>s.stage===stage).length:stage==='advanced'?Math.min(8,Math.max(0,run.total-3)):Math.max(0,run.total-11);
+  const samples=tagged?run.sampling!.filter(s=>s.stage===stage):run.sampling?.slice(offset,offset+total)??[];
+  const finished=run.sampling?samples.filter(s=>s.state==='done'||s.state==='error').length:Math.min(total,Math.max(0,run.completed-offset));
+  const progress=total>0?Math.min(1,Math.max(0,finished/total)):0;
+  if(progress===1)return {status:samples.some(s=>s.state==='error')?'failed':'done',progress};
+  if(run.queueState==='cancelled')return {status:'cancelled',progress};
+  if(run.queueState==='failed')return {status:'failed',progress};
+  if(run.queueState==='completed')return {status:'failed',progress};
+  return {status:run.queueState==='queued'?'pending':'running',progress};
+}

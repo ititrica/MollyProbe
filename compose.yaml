@@ -1,0 +1,35 @@
+name: mollyprobe
+services:
+  mollyprobe:
+    build: .
+    image: mollyprobe:local
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MOLLYPROBE_PORT:-18787}:8787"
+    environment:
+      LOCAL_HTTP_PORT: "${MOLLYPROBE_PORT:-18787}"
+      MOLLYPROBE_DATA_DIR: /data
+      MOLLYPROBE_SECRET_FILE: /run/secrets/local_config
+    secrets:
+      - local_config
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/config').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+secrets:
+  local_config:
+    file: .dev.vars
+volumes:
+  data:
+    name: mollyprobe-data

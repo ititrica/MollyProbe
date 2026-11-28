@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.openai
+.wrangler
+.docker
+.dev.vars*
+.env*
+outputs
+tests
+docs
+*.log
+.DS_Store

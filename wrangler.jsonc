@@ -1,0 +1,12 @@
+{
+  "$schema":"node_modules/wrangler/config-schema.json",
+  "name":"mollyprobe",
+  "main":"server/index.ts",
+  "compatibility_date":"2026-11-28",
+  "compatibility_flags":["nodejs_compat"],
+  "durable_objects":{"bindings":[{"name":"JOB_QUEUE","class_name":"ProbeQueue"},{"name":"STATUS_COLLECTOR","class_name":"StatusCollector"}]},
+  "migrations":[{"tag":"queue-v1","new_sqlite_classes":["ProbeQueue"]},{"tag":"status-v1","new_sqlite_classes":["StatusCollector"]}],
+  "rules":[{"type":"Data","globs":["**/*.bin"],"fallthrough":true}],
+  "d1_databases":[{"binding":"DB","database_name":"molly-lens-local","database_id":"00000000-0000-0000-0000-000000000001","migrations_dir":"drizzle"}],
+  "vars":{"APP_ENV":"development"}
+}
