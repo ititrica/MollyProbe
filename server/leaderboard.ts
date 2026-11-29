@@ -1,5 +1,5 @@
 import type { LeaderboardEntry, Run } from '../shared/types';
-import { recognitionResult } from '../shared/jobs';
+import { assessmentVersion, combineCoreResults } from '../shared/assessment';
 import { publicAddress } from './site-address';
 import { digest } from './probes';
 
@@ -16,13 +16,15 @@ export function rankingPeriods(now: Date) {
 
 export function rankingOutcome(run: Run) {
   if (run.status !== 'completed' || (run.queueState && run.queueState !== 'completed')) return 'insufficient';
-  return recognitionResult(run.fingerprint?.verdict, run.fingerprint?.model, run.fingerprint?.valid_samples);
+  if(!['advanced','full'].includes(run.mode??'')||run.assessment?.version!==assessmentVersion)return 'insufficient';
+  return combineCoreResults(run.assessment.identity,run.assessment.intelligence);
 }
 
 export function requestCounts(runs: Pick<Run, 'results' | 'sampling'>[]) {
   let attempts = 0, successful = 0;
   for (const run of runs) {
     for (const [index, result] of run.results.entries()) {
+      if(result.skipped)continue;
       attempts += Math.max(1, run.sampling?.[index]?.attempt ?? 1);
       if (result.status !== 'error' && result.status !== 'unknown') successful++;
     }
@@ -42,14 +44,15 @@ export function automaticReviewStatements(db: D1Database, run: Run, now = new Da
   const { attempts, successful } = requestCounts([run]);
   return [
     db.prepare(`INSERT OR IGNORE INTO ranking_receipts
-      (run_id,site_url,reviewed_at,day,week,month,outcome,requests,successful,admitted)
-      SELECT ?,?,?,?,?,?,?,?,?, CASE WHEN
-        (SELECT COUNT(*) FROM ranking_receipts WHERE site_url=? AND day=? AND admitted=1) < ? AND
-        (SELECT COUNT(*) FROM ranking_receipts WHERE site_url=? AND week=? AND admitted=1) < ? AND
-        (SELECT COUNT(*) FROM ranking_receipts WHERE site_url=? AND month=? AND admitted=1) < ?
+      (run_id,site_url,reviewed_at,day,week,month,outcome,requests,successful,mode,scoring_version,fingerprint_outcome,intelligence_outcome,admitted)
+      SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?, CASE WHEN
+        (SELECT COUNT(*) FROM ranking_receipts WHERE site_url=? AND day=? AND admitted=1 AND (mode IS NULL OR mode!='quick')) < ? AND
+        (SELECT COUNT(*) FROM ranking_receipts WHERE site_url=? AND week=? AND admitted=1 AND (mode IS NULL OR mode!='quick')) < ? AND
+        (SELECT COUNT(*) FROM ranking_receipts WHERE site_url=? AND month=? AND admitted=1 AND (mode IS NULL OR mode!='quick')) < ?
       THEN 1 ELSE 0 END
       WHERE EXISTS(SELECT 1 FROM runs WHERE id=? AND status='completed' AND review_status IN ('private','pending'))`)
       .bind(run.id, site, now.toISOString(), day, week, month, outcome, attempts, successful,
+        run.mode!, assessmentVersion, run.assessment!.identity, run.assessment!.intelligence,
         site, day, rankingLimits.day, site, week, rankingLimits.week, site, month, rankingLimits.month, run.id),
     db.prepare(`UPDATE runs SET
       review_status=CASE WHEN (SELECT admitted FROM ranking_receipts WHERE run_id=?)=1 THEN 'approved' ELSE 'private' END,
@@ -68,13 +71,20 @@ export async function refreshReview(db: D1Database, run: Run) {
 
 export async function leaderboard(db: D1Database): Promise<LeaderboardEntry[]> {
   const { results } = await db.prepare(`SELECT site_url, COUNT(*) AS samples,
-    SUM(outcome='match') AS matches, SUM(requests) AS requests, SUM(successful) AS successful,
-    MAX(reviewed_at) AS updated_at FROM ranking_receipts WHERE admitted=1 AND active=1 GROUP BY site_url`).all<{
-    site_url: string; samples: number; matches: number; requests: number; successful: number; updated_at: string;
+    SUM(outcome='match') AS matches,
+    SUM(fingerprint_outcome='match') AS fingerprint_passes, SUM(fingerprint_outcome!='insufficient') AS fingerprint_samples,
+    SUM(intelligence_outcome='pass') AS intelligence_passes, SUM(intelligence_outcome!='insufficient') AS intelligence_samples,
+    MAX(reviewed_at) AS updated_at FROM ranking_receipts
+    WHERE admitted=1 AND active=1 AND mode IN ('advanced','full') AND scoring_version=? GROUP BY site_url`).bind(assessmentVersion).all<{
+    site_url: string; samples: number; matches: number; fingerprint_passes:number; fingerprint_samples:number;
+    intelligence_passes:number; intelligence_samples:number; updated_at: string;
   }>();
   const entries = await Promise.all(results.map(async row => ({
     id: (await digest(row.site_url)).slice(0,16), siteUrl: row.site_url,
-    samples: row.samples, successRate: row.requests ? 100 * row.successful / row.requests : null,
+    samples: row.samples,
+    fingerprintPassRate:row.fingerprint_samples?100*row.fingerprint_passes/row.fingerprint_samples:null,
+    intelligencePassRate:row.intelligence_samples?100*row.intelligence_passes/row.intelligence_samples:null,
+    fingerprintSamples:row.fingerprint_samples,intelligenceSamples:row.intelligence_samples,
     matchRate: 100 * row.matches / row.samples, updatedAt: row.updated_at,
   })));
   return entries.sort((a,b) => b.matchRate - a.matchRate || b.samples - a.samples || a.siteUrl.localeCompare(b.siteUrl));

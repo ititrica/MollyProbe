@@ -43,7 +43,7 @@ export function restoreLmComparison(run: Run) {
 
 export function lmPlan(tier: FingerprintTier): Probe[] {
   return generateChallenges(lmPackage.tiers[tier]).map((c, index) => ({
-    id: c.id, cellId: c.id, packageId: bankId, name: '数字指纹 ' + (index + 1), category: 'consistency',
+    id: c.id, cellId: c.id, packageId: bankId, name: '数组样本 ' + (index + 1), category: 'consistency',
     description: lmPackage.name, prompt: c.prompt, system: '', expected: '', checker: 'fingerprint',
     parameters: { expected_count: c.expected_count }, enabled: true, quick: true, sourceUrl,
   }));

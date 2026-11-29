@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { blinkDelays, capsulePath } from "../vendor/bloub/face";
 import { flowerPath } from "../vendor/bloub/flower";
 import { faceWithGaze, type BloubGaze, notification, notificationPop, type BloubExpression } from "../vendor/bloub/expressions";
+import type { DetectionMode } from '../../shared/jobs';
 
 const blink = [
   {transform: "scaleY(1)", offset: 0},
@@ -30,32 +31,52 @@ function ResultGlyph({result}: {result: Result}) {
   </>;
 }
 
-export function BloubAvatar({expression, result, noticeStart, gaze, working=false}: {
-  expression: BloubExpression; result?: Result; noticeStart?: number; gaze?:BloubGaze; working?:boolean;
+export function BloubAvatar({expression, result, noticeStart, gaze, working=false, mode='quick'}: {
+  expression: BloubExpression; result?: Result; noticeStart?: number; gaze?:BloubGaze; working?:boolean; mode?:DetectionMode;
 }) {
   const svg = useRef<SVGSVGElement>(null);
   const body=useRef<SVGGElement>(null);
   const rotation=useRef({angle:0,speed:0});
+  const previousMode=useRef(mode);
+  const turn=useRef<{from:number;direction:number;elapsed:number} | undefined>(undefined);
   const [looking,setLooking]=useState<BloubGaze>();
   useEffect(()=>{
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    if(previousMode.current!==mode) {
+      const order=['quick','advanced','full'];
+      turn.current={from:rotation.current.angle,direction:Math.sign(order.indexOf(mode)-order.indexOf(previousMode.current)),elapsed:0};
+      previousMode.current=mode;
+    }
     let frame=0, previous=0, elapsed=0;
     function draw(time:number){
       const delta=previous?Math.min(50,time-previous):0;previous=time;elapsed+=delta;
       const target=working?35+145*(.5+.5*Math.sin(elapsed/900)):0;
       const current=rotation.current;
-      current.speed+=(target-current.speed)*(1-Math.exp(-delta/240));
-      current.angle=(current.angle+current.speed*delta/1000)%360;
+      const switching=turn.current;
+      if(switching) {
+        switching.elapsed+=delta;
+        const progress=Math.min(1,switching.elapsed/1100);
+        // Smooth acceleration then deceleration, exactly one turn in the
+        // selected direction. Restart from the current angle on rapid changes.
+        const eased=progress-Math.sin(2*Math.PI*progress)/(2*Math.PI);
+        current.angle=switching.from+switching.direction*360*eased;
+        current.speed=0;
+        if(progress===1)turn.current=undefined;
+      }else {
+        current.speed+=(target-current.speed)*(1-Math.exp(-delta/240));
+        current.angle=(current.angle+current.speed*delta/1000)%360;
+      }
       body.current?.setAttribute('transform',`rotate(${current.angle})`);
-      if(working||current.speed>.1)frame=requestAnimationFrame(draw);
+      if(working||turn.current||current.speed>.1)frame=requestAnimationFrame(draw);
     }
     function resume(){
       cancelAnimationFrame(frame);previous=0;
+      if(motion.matches)turn.current=undefined;
       if(!motion.matches&&!document.hidden)frame=requestAnimationFrame(draw);
     }
     resume();motion.addEventListener('change',resume);document.addEventListener('visibilitychange',resume);
     return()=>{cancelAnimationFrame(frame);motion.removeEventListener('change',resume);document.removeEventListener('visibilitychange',resume);};
-  },[working]);
+  },[working,mode]);
   useEffect(()=>{
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     let timer:ReturnType<typeof setTimeout>, index=0;
@@ -131,7 +152,7 @@ export function BloubAvatar({expression, result, noticeStart, gaze, working=fals
 
   return (
     <svg ref={svg} className="bloub-avatar" viewBox="-140 -157 280 271"
-      aria-hidden="true" focusable="false" data-expression={expression} data-result={result} data-working={working || undefined}>
+      aria-hidden="true" focusable="false" data-detection-mode={mode} data-expression={expression} data-result={result} data-working={working || undefined}>
       <g className="bloub-flower" stroke="none">
           <g ref={body} className="bloub-rotation"><path className="bloub-body" d={flowerPath}/></g>
           {faceWithGaze(expression,gaze??(working && (expression==="rest" || expression==="settled")?looking:undefined)).map((eye, index) => (

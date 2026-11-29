@@ -13,7 +13,7 @@ export function fullCheckProgress(mode:DetectionMode, run?:RunProgress, starting
   const offset=stage==='advanced'?3:11;
   const total=tagged?run.sampling!.filter(s=>s.stage===stage).length:stage==='advanced'?Math.min(8,Math.max(0,run.total-3)):Math.max(0,run.total-11);
   const samples=tagged?run.sampling!.filter(s=>s.stage===stage):run.sampling?.slice(offset,offset+total)??[];
-  const finished=run.sampling?samples.filter(s=>s.state==='done'||s.state==='error').length:Math.min(total,Math.max(0,run.completed-offset));
+  const finished=run.sampling?samples.filter(s=>s.state==='done'||s.state==='error'||s.state==='skipped').length:Math.min(total,Math.max(0,run.completed-offset));
   const progress=total>0?Math.min(1,Math.max(0,finished/total)):0;
   if(progress===1)return {status:samples.some(s=>s.state==='error')?'failed':'done',progress};
   if(run.queueState==='cancelled')return {status:'cancelled',progress};
@@ -29,8 +29,9 @@ export function stageProgress(stage: import('../../shared/detection-plan').Engin
 } {
   const samples=run?.sampling?.filter(s=>s.stage===stage)??[];
   if(!samples.length)return {status:'pending'};
-  const settled=samples.filter(s=>s.state==='done'||s.state==='error').length;
+  const settled=samples.filter(s=>s.state==='done'||s.state==='error'||s.state==='skipped').length;
   const progress=settled/samples.length;
+  if(samples.every(s=>s.state==='skipped'))return {status:'skipped',progress:1};
   if(settled===samples.length)return {status:samples.some(s=>s.state==='error')?'failed':'done',progress:1};
   if(run?.queueState==='cancelled'||samples.some(s=>s.state==='stopped'))return {status:'cancelled',progress};
   if(run?.queueState==='failed')return {status:'failed',progress};

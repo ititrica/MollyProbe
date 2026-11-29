@@ -1,3 +1,5 @@
+import { automaticReviewStatements } from '../server/leaderboard';
+import { assessDetection } from '../shared/assessment';
 import { engineCounts } from '../server/engine-plan';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Miniflare, convertV4MiniflareOptions, Response as MFResponse } from 'miniflare';
@@ -136,7 +138,7 @@ beforeAll(async()=>{
     return new MFResponse(events.map(v=>`data: ${typeof v==='string'?v:JSON.stringify(v)}\n\n`).join(''),{headers:{'content-type':'text/event-stream'}});
   }}));
   db=await mf.getD1Database('DB') as unknown as D1Database;
-  const schema=(await Promise.all(['0000_initial.sql','0001_job_queue.sql','0002_automatic_ranking.sql'].map(name=>readFile('drizzle/'+name,'utf8')))).join('\n--> statement-breakpoint\n');
+  const schema=(await Promise.all(['0000_initial.sql','0001_job_queue.sql','0002_automatic_ranking.sql','0003_dual_core_ranking.sql'].map(name=>readFile('drizzle/'+name,'utf8')))).join('\n--> statement-breakpoint\n');
   for(const stmt of schema.split('--> statement-breakpoint'))if(stmt.trim())await db.prepare(stmt).run();
 },30000);
 afterAll(async()=>{await mf?.dispose();if(temp)await rm(temp,{recursive:true,force:true});});
@@ -223,7 +225,7 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     expect((await request('merged',path+'?view=progress')).data.fingerprint.verdict).toBe('match');
     const history = (await request('other','/api/history')).data.records;
     expect(history.find((r:any) => r.id === run.id).result).toBe('match');
-    expect((await request('merged',path+'/submit',{})).status).toBe(200);
+    expect((await request('merged',path+'/submit',{})).status).toBe(422);
     expect((await request('merged',path)).data.results).toEqual(saved.results);
   });
   it.each([
@@ -290,10 +292,18 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     for(let i=0;i<3;i++){
       const run=await completeRun('alice');expect(run.total).toBe(3);expect(run.status).toBe('completed');expect(run.fingerprint?.valid_samples).toBe(3);expect(run.capabilityScore).toBeNull();expect(run.inputTokens).toBe(36);
       expect((await request('admin',`/api/admin/runs/${run.id}/review`,{decision:'approve',note:'not submitted'})).status).toBe(422);
-      expect((await request('alice',`/api/runs/${run.id}/submit`,{})).status).toBe(200);
-      expect(run.reviewStatus).toBe('approved');
+      expect((await request('alice',`/api/runs/${run.id}/submit`,{})).status).toBe(422);
+      expect(run.reviewStatus).toBe('private');
+      expect((await request('bob','/api/leaderboard')).data.entries).toHaveLength(i?1:0);
+      // Admission fixture: a completed engine report with independently measured dimensions.
+      run.mode='advanced';run.packageId='Bazaarlinkorg/LLMprobe-engine';run.suiteVersion='llmprobe-fixture';
+      run.fingerprint={...run.fingerprint!,verdict:'match',model:run.model,claimed_model:run.model};
+      run.identity={degradation:{passed:9,total:10,status:'healthy'}} as Run['identity'];
+      run.assessment=assessDetection(run);
+      await db.prepare('UPDATE runs SET data=? WHERE id=?').bind(JSON.stringify(run),run.id).run();
+      await db.batch(automaticReviewStatements(db,run));
       const board=(await request('bob','/api/leaderboard')).data;expect(board.entries).toHaveLength(1);expect(board.entries[0].samples).toBe(i+1);expect(board.minSamples).toBe(1);
-      expect(board.entries[0]).toMatchObject({siteUrl:'https://fixture.example',successRate:100});
+      expect(board.entries[0]).toMatchObject({siteUrl:'https://fixture.example',fingerprintPassRate:100,intelligencePassRate:100});
       expect(JSON.stringify(board)).not.toContain('/v1');expect(JSON.stringify(board)).not.toContain('results');expect(JSON.stringify(board)).not.toContain(apiKey);
       if(i===2){expect((await request('admin',`/api/admin/runs/${run.id}/review`,{decision:'reject',note:'withdrawn'})).status).toBe(200);expect((await request('bob','/api/leaderboard')).data.entries[0].samples).toBe(2);}
     }
@@ -345,8 +355,8 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     expect(progress.data).toEqual({parallel:true,sampling:quick.sampling,model:quick.model,completed:3,completedAt:quick.completedAt,total:3,queueState:'completed',fingerprint:{verdict:quick.fingerprint.verdict,model:quick.fingerprint.model,claimed_model:quick.claimedModel,valid_samples:quick.fingerprint.valid_samples}});
     expect((await request('queued-b',progressUrl)).status).toBe(404);
     const full=(await request('queued-b','/api/runs/'+second)).data;
-    expect(quick).toMatchObject({reviewStatus:'approved',queueState:'completed',completed:3,total:3,claimedModel:'gemini-3.8-flash'});
-    expect(full).toMatchObject({reviewStatus:'private',queueState:'completed',completed:engineCounts.advanced,total:engineCounts.advanced,packageId:'Bazaarlinkorg/LLMprobe-engine',fingerprint:{verdict:'insufficient',model:null}});
+    expect(quick).toMatchObject({reviewStatus:'private',queueState:'completed',completed:3,total:3,claimedModel:'gemini-3.8-flash'});
+    expect(full).toMatchObject({reviewStatus:'approved',assessment:{identity:'insufficient',intelligence:'fail',overall:'mismatch'},queueState:'completed',completed:engineCounts.advanced,total:engineCounts.advanced,packageId:'Bazaarlinkorg/LLMprobe-engine',fingerprint:{verdict:'insufficient',model:null}});
     expect(quick.completedAt <= full.completedAt).toBe(true);
     expect(full.results.some((r:any)=>r.probeId.startsWith('llmmap-'))).toBe(false);
     expect(outbound-start).toBe(3+engineCounts.advanced+1);
@@ -354,6 +364,8 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     expect(feed.find((e:any)=>e.id===first).result).toBe(quick.fingerprint.verdict === 'insufficient' ? 'suspected' : quick.fingerprint.verdict);
     expect(JSON.stringify(feed)).not.toContain(apiKey);
     expect(JSON.stringify(feed)).not.toContain('reportedModel');
+    expect(feed.find((e:any)=>e.id===second).result).toBe('mismatch');
+    expect((await request('queued-b','/api/runs/'+second+'?view=progress')).data.assessment).toEqual(full.assessment);
     expect((await db.prepare('SELECT data FROM runs WHERE id=?').bind(first).first<{data:string}>())?.data).not.toContain(apiKey);
   },35000);
   it('runs the complete public benchmark and retries only its failed canary',async()=>{
@@ -364,7 +376,7 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     await expect.poll(async()=>(await db.prepare('SELECT status FROM runs WHERE id=?').bind(id).first<{status:string}>())?.status,{timeout:35000,interval:100}).toBe('completed');
     const run=(await request('complete-user','/api/runs/'+id)).data;
     expect(run).toMatchObject({mode:'full',completed:engineCounts.full,total:engineCounts.full,parallel:false});
-    expect(outbound-start,JSON.stringify(run.sampling.filter((s:any)=>s.attempt>1))).toBe(engineCounts.full+1);
+    expect(outbound-start,JSON.stringify(run.sampling.filter((s:any)=>s.attempt>1))).toBe(engineCounts.full-2+1);
     expect(run.results.find((r:any)=>r.probeId==='canary:math-mul').status).toBe('passed');
     expect(run.sampling.find((s:any)=>s.name==='Canary · math-mul').attempt).toBe(2);
     expect(run.benchmark.ungraded).toBeGreaterThan(0);

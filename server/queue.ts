@@ -1,3 +1,4 @@
+import { sampleSignature, type SignatureContext } from './signature-check';
 import { AppError } from './security';
 import { evaluateFull } from './full-check';
 import { enginePackage } from './engine-plan';
@@ -16,6 +17,7 @@ interface JobRow {id:string; data:string; owner_id:string; lock_token:string|nul
 // Only the live queue holds credentials. Interrupted work is settled without replay.
 export class ProbeQueue {
   private readonly keys = new Map<string,string>();
+  private readonly signatures = new Map<string,SignatureContext>();
   private active?: {job:StoredJob; controller:AbortController};
   constructor(private readonly ctx:DurableObjectState, private readonly env:QueueEnv) {}
 
@@ -41,7 +43,7 @@ export class ProbeQueue {
   }
 
   private stopJob(job:StoredJob) {
-    for(const item of job.sampling??[])if(item.state!=='done'&&item.state!=='error')item.state='stopped';
+    for(const item of job.sampling??[])if(item.state!=='done'&&item.state!=='error'&&item.state!=='skipped')item.state='stopped';
     job.status='cancelled';job.queueState='cancelled';
     job.updatedAt=job.completedAt=new Date().toISOString();
     delete job.queueError;
@@ -62,7 +64,7 @@ export class ProbeQueue {
         this.stopJob(stored);
         await this.env.DB.prepare('UPDATE runs SET status=?,data=?,updated_at=?,lock_token=NULL,lock_at=NULL WHERE id=?')
           .bind(stored.status,JSON.stringify(stored),stored.updatedAt,id).run();
-        this.keys.delete(id);
+        this.keys.delete(id);this.signatures.delete(id);
         await this.ctx.storage.delete('stop:'+id);
         await this.ctx.storage.setAlarm(Date.now()+50);
       }
@@ -110,7 +112,7 @@ export class ProbeQueue {
       const done=stopped||!!job.queueError||job.completed===job.total;
       if(stopped)this.stopJob(job);
       else {
-        if(job.queueError)for(const item of job.sampling??[])if(item.state!=='done'&&item.state!=='error')item.state='stopped';
+        if(job.queueError)for(const item of job.sampling??[])if(item.state!=='done'&&item.state!=='error'&&item.state!=='skipped')item.state='stopped';
         if(done){job.queueState=job.queueError?'failed':'completed';job.status=job.queueError?'cancelled':'completed';job.completedAt=new Date().toISOString();}
         job.updatedAt=new Date().toISOString();
       }
@@ -119,7 +121,7 @@ export class ProbeQueue {
           .bind(job.status,job.protocol,JSON.stringify(job),job.updatedAt,job.id),
         ...automaticReviewStatements(db,job),
       ]);
-      if(done)this.keys.delete(job.id);
+      if(done){this.keys.delete(job.id);this.signatures.delete(job.id);}
       await this.ctx.storage.delete('stop:'+job.id);
       this.active=undefined;
       await this.ctx.storage.setAlarm(Date.now()+50);
@@ -129,7 +131,7 @@ export class ProbeQueue {
   private async sampleBatch(job: StoredJob, key: string, lock: string, signal: AbortSignal) {
     const sampling = job.sampling ??= pendingSamples(job.probes);
     for (const [index,result] of job.results.entries()) {
-      sampling[index].state = result.status === 'error' ? 'error' : 'done';
+      sampling[index].state = result.skipped ? 'skipped' : result.status === 'error' ? 'error' : 'done';
     }
     const first = job.results.length;
     const batch = job.probes.slice(first, job.mode === 'quick' && job.parallel !== false ? undefined : first + 1);
@@ -161,8 +163,8 @@ export class ProbeQueue {
       const item = sampling[first + offset];
       let result: ProbeResult;
       try {
-        result = await sampleLm(job,key,probe,{
-          attempt(number,retrying,error) {
+        const events = {
+          attempt(number:number,retrying:boolean,error?:string) {
             item.lastError = error;
             item.startedAt = retrying ? undefined : Date.now();
             item.attempt = number;
@@ -170,13 +172,17 @@ export class ProbeQueue {
             item.received = 0;
             checkpoint(true);
           },
-          receiving(count) {
+          receiving(count:number) {
             const changed = item.state !== 'receiving';
             item.state = 'receiving';
             item.received = count;
             checkpoint(changed);
           },
-        },signal);
+        };
+        if(probe.stage==='signature'||probe.parameters?.signaturePhase==='collect'&&job.protocol==='anthropic'){
+          const context=this.signatures.get(job.id)??{};this.signatures.set(job.id,context);
+          result=await sampleSignature(job,key,probe,context,events,signal);
+        }else result=await sampleLm(job,key,probe,events,signal);
         await evaluateFull(probe,result);
         evaluateBazaar(probe,result,job.results);
       } catch (error) {
@@ -193,7 +199,7 @@ export class ProbeQueue {
       // Preserve successful evidence immediately, in challenge order even when #3 finishes first.
       slots[first + offset] = result;
       job.results = slots.filter((value): value is ProbeResult => value !== undefined);
-      item.state = result.status === 'error' ? 'error' : 'done';
+      item.state = result.skipped ? 'skipped' : result.status === 'error' ? 'error' : 'done';
       item.lastError = result.error;
       job.completed = job.results.length;
       checkpoint(true);

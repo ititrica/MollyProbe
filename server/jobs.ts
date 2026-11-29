@@ -9,6 +9,7 @@ import { enginePlan, engineVersion, enginePackage } from './engine-plan';
 import { engineIdentity, type EngineReferences } from './engine-identity';
 import { summarizeBazaar } from './bazaar-check';
 import { summarize } from './probes';
+import { assessDetection } from '../shared/assessment';
 
 export type StoredJob = Run & { probes: Probe[]; mode: DetectionMode };
 export interface JobInput {id: string; mode: DetectionMode; model: string; baseUrl: string; providerName?: string; apiKey: string; parallel?: boolean}
@@ -48,6 +49,10 @@ export function scoreJob(job: StoredJob, references?: EngineReferences) {
     if(engine)job.benchmark.version=engineVersion;
     job.capabilityScore = job.benchmark.ungraded ? null : job.benchmark.low;
   }
+  if(engine) {
+    job.assessment=assessDetection(job);
+    job.capabilityScore=job.assessment.intelligenceScore;
+  }
 }
 
 export { restoreJobMode } from '../shared/jobs';
@@ -57,10 +62,11 @@ export async function publicHistory(db: D1Database, sessionHash: string | null):
     json_extract(data,'$.baseUrl') AS address, json_extract(data,'$.queueState') AS queueState,
     json_extract(data,'$.fingerprint.model') AS candidate, json_extract(data,'$.fingerprint.verdict') AS verdict,
     json_extract(data,'$.fingerprint.valid_samples') AS valid, json_extract(data,'$.fingerprint.claimed_model') AS claimed,
+    json_extract(data,'$.assessment.overall') AS overall,
     json_extract(data, '$.fingerprint.matches."' || json_extract(data,'$.fingerprint.model') || '"') AS confidence
     FROM runs ORDER BY created_at DESC, rowid DESC LIMIT 500`).bind(sessionHash,Date.now()).all<{
       id:string; own:number|null; model:string; created_at:string; status:Run['status']; address:string; queueState:JobState|null;
-      suite_version:string; valid:number|null; claimed:string|null; confidence:number|null; candidate:string|null; verdict:string|null;
+      suite_version:string; valid:number|null; claimed:string|null; confidence:number|null; candidate:string|null; verdict:string|null; overall:HistoryResult|null;
     }>();
   return results.map(row => {
     const state = row.queueState ?? ({ready:'queued',running:'running',completed:'completed',cancelled:'cancelled'} as const)[row.status];
@@ -71,7 +77,7 @@ export async function publicHistory(db: D1Database, sessionHash: string | null):
         const claimed = row.claimed ?? referenceFor(row.model);
         verdict = claimed ? (claimed === row.candidate ? 'match' : 'mismatch') : 'insufficient';
       }
-      result = recognitionResult(verdict, row.candidate, row.valid);
+      result = row.overall ?? recognitionResult(verdict, row.candidate, row.valid);
     }
     return {id:row.id,own:!!row.own,address:publicAddress(row.address),model:row.model,state,result,time:row.created_at};
   });

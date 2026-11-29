@@ -24,14 +24,14 @@ export interface ProbeResult {
   cellId?: string;
   response: string; expected: string; passed: boolean; latencyMs: number;
   inputTokens: number | null; outputTokens: number | null;
-  reportedModel: string | null; error?: string; comparison?: string;
+  reportedModel: string | null; skipped?: boolean; error?: string; comparison?: string;
   transport?: { protocol: Protocol; streamed: boolean; cache?: string; sse?: boolean; reasoning: boolean; channel?: string; ttftMs?: number; nativeRefusal?: boolean; truncated?: boolean };
 }
 export const maxSampleAttempts = 3;
 export interface SampleProgress {
   stage?: import('./detection-plan').ProbeStage;
   name: string;
-  state: 'pending' | 'requesting' | 'receiving' | 'retrying' | 'done' | 'error' | 'stopped';
+  state: 'pending' | 'requesting' | 'receiving' | 'retrying' | 'done' | 'error' | 'stopped' | 'skipped';
   attempt: number;
   received: number;
   startedAt?: number;
@@ -39,6 +39,7 @@ export interface SampleProgress {
   expected?: number;
 }
 export interface Run {
+  assessment?: import('./assessment').DetectionAssessment;
   parallel?: boolean;
   sampling?: SampleProgress[];
   mode?: import('./jobs').DetectionMode;
@@ -60,7 +61,7 @@ export interface Run {
   averageLatencyMs: number | null; inputTokens: number | null; outputTokens: number | null;
   modelMatch: boolean | null; evidence: string; locked: boolean;
 }
-export type RunProgress = Pick<Run, 'model' | 'completed' | 'completedAt' | 'total' | 'queueState' | 'queueError' | 'sampling' | 'parallel'> & {
+export type RunProgress = Pick<Run, 'model' | 'completed' | 'completedAt' | 'total' | 'queueState' | 'queueError' | 'sampling' | 'parallel' | 'assessment'> & {
   fingerprint?: Pick<FingerprintSummary, 'verdict' | 'model' | 'claimed_model' | 'valid_samples'>;
 };
 export interface Baseline {
@@ -76,7 +77,10 @@ export interface SiteConfig { siteName: string; announcement: string; minRanking
 export interface LeaderboardEntry {
   id: string;
   siteUrl: string;
-  successRate: number | null;
+  fingerprintPassRate: number | null;
+  intelligencePassRate: number | null;
+  fingerprintSamples: number;
+  intelligenceSamples: number;
   samples: number;
   matchRate: number;
   updatedAt: string;

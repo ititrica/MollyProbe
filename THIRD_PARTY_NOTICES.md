@@ -21,7 +21,7 @@
 
 ## LLMprobe-engine 高级与完整基准
 
-`server/vendor/bazaarlink/` 保留上游 v0.11.0 的题目、原始多模态素材、Canary 题库、V2/V3/V3E/V3F/IKP/V4/V3H 分类器及公开静态基准，固定提交 `fdd5300b1320cc2a59732fbc35b8b07e481fe25b`。Copyright 2026 BazaarLink。根 LICENSE 和包元数据声明 AGPL-3.0；部分历史源码头仍写 MIT，保留原文并以根许可分发。见 [上游声明](server/vendor/bazaarlink/LICENSE)、[完整 AGPL-3.0](LICENSE)、[计划与适配说明](docs/BENCHMARKS.md)。
+`server/vendor/bazaarlink/` 保留上游 v0.11.0 的题目、原始多模态素材、Canary 题库、原生签名回传工具、V2/V3/V3E/V3F/IKP/V4/V3H 分类器及公开静态基准，固定提交 `fdd5300b1320cc2a59732fbc35b8b07e481fe25b`。Copyright 2026 BazaarLink。根 LICENSE 和包元数据声明 AGPL-3.0；部分历史源码头仍写 MIT，保留原文并以根许可分发。见 [上游声明](server/vendor/bazaarlink/LICENSE)、[完整 AGPL-3.0](LICENSE)、[计划与适配说明](docs/BENCHMARKS.md)。
 
 历史 meow 数据、移植评分器及其对照题库未包含在本开源版本；旧报告仍可读取，不能继续执行旧采样。
 

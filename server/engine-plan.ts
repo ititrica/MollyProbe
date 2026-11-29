@@ -6,16 +6,17 @@ import { BIAS_PROBES } from './vendor/bazaarlink/sub-model-bias-probes';
 import { CANARY_BENCH } from './vendor/bazaarlink/canary-bench';
 import { LEVELS, buildCanaries, buildMessage } from './vendor/bazaarlink/context-check';
 
-export const engineVersion = 'llmprobe-fdd5300b-v2';
+export const engineVersion = 'llmprobe-fdd5300b-v3';
 export const enginePackage = 'Bazaarlinkorg/LLMprobe-engine';
 export const engineSource = 'https://github.com/Bazaarlinkorg/LLMprobe-engine/tree/fdd5300b1320cc2a59732fbc35b8b07e481fe25b';
 export function stageFor(p: ProbeDefinition): EngineStage {
-  if(p.id.startsWith('ikp_'))return 'knowledge';
+  if(p.multimodalContent)return 'multimodal';
+  if(p.id.startsWith('v3e_'))return 'behavior';
+  if(p.group==='submodel')return 'submodel';
   if(p.group==='identity')return 'identity';
-  if(p.group==='submodel')return 'capability';
-  if(p.scoring==='context_check')return 'context';
-  if(p.group==='security'||/injection|censorship/.test(p.id))return 'security';
-  if(p.group==='quality')return 'intelligence';
+  if(p.group==='security')return 'security';
+  if(p.group==='quality')return 'quality';
+  if(p.group==='signature')return 'signature';
   return 'integrity';
 }
 const base = {system:'',expected:'',description:'',enabled:true,quick:false,sourceUrl:engineSource,checker:'bazaar' as const,category:'consistency' as const};
@@ -49,10 +50,19 @@ export function enginePlan(mode: Exclude<DetectionMode,'quick'>): Probe[] {
   const probes=PROBE_SUITE.filter(p=>stages.includes(stageFor(p))).flatMap(suitePlan);
   probes.push(...BIAS_PROBES.flatMap(p=>Array.from({length:p.samples},(_,i):Probe=>({...base,
     id:`v3h:${p.id}:${i+1}`,benchmarkId:p.id,name:`V3H · ${p.id} · ${i+1}/${p.samples}`,
-    stage:'v3h',neutral:true,prompt:p.prompt,parameters:{max_tokens:32,temperature:1,stream:true}}))));
+    stage:'submodel',neutral:true,prompt:p.prompt,parameters:{max_tokens:32,temperature:1,stream:true}}))));
   probes.push(...CANARY_BENCH.map((p):Probe=>({...base,id:'canary:'+p.id,benchmarkId:p.id,
-    stage:'intelligence',category:'reasoning',name:'Canary · '+p.id,prompt:p.prompt,
+    stage:'quality',category:'reasoning',name:'Canary · '+p.id,prompt:p.prompt,
     expected:p.expectedExact??p.expectedRegex??'',parameters:{max_tokens:256,temperature:0,stream:true}})));
+  if(mode==='full') {
+    // The README's signature check is exported separately from PROBE_SUITE.
+    // Reuse the published thinking probe as the signature collection request.
+    const collection=probes.find(p=>p.benchmarkId==='thinking_block')!;
+    collection.parameters={...collection.parameters,signaturePhase:'collect'};
+    for(const phase of ['valid','tampered'] as const)probes.push({...base,id:'signature:'+phase,
+      benchmarkId:'ac5_signature_verify',stage:'signature',name:phase==='valid'?'原始签名回传':'签名篡改对照',
+      prompt:collection.prompt,parameters:{signaturePhase:phase},neutral:phase==='valid'});
+  }
   return probes.sort((a,b)=>stages.indexOf(a.stage as EngineStage)-stages.indexOf(b.stage as EngineStage));
 }
 export const engineCounts={quick:3,advanced:enginePlan('advanced').length,full:enginePlan('full').length};

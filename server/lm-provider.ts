@@ -9,10 +9,10 @@ import { checkSSECompliance } from './vendor/bazaarlink/sse-compliance';
 
 const paths: Record<Protocol,string> = { openai: 'chat/completions', responses: 'responses', anthropic: 'messages' };
 const tryNext = new Set([400, 401, 403, 404, 405, 415, 422, 501]);
-function providerRoot(url: string) {
+export function providerRoot(url: string) {
   return url.replace(/\/(?:chat\/completions|responses|messages|models)\/?$/, '');
 }
-function requestHeaders(protocol: Protocol, key: string) {
+export function requestHeaders(protocol: Protocol, key: string) {
   const headers = new Headers({ 'Content-Type':'application/json', Accept:'text/event-stream, application/json' });
   if (protocol === 'anthropic') {
     headers.set('x-api-key', key);
@@ -108,7 +108,7 @@ export function probeBody(protocol: Protocol, model: string, probe: Probe) {
   }
   return body;
 }
-interface SamplingEvents {
+export interface SamplingEvents {
   attempt(number: number, retrying: boolean, error?: string): void;
   receiving(count: number): void;
 }

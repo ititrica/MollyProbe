@@ -7,7 +7,8 @@ import { Button } from "panelui-web/button";
 import { Card } from "panelui-web/card";
 import { Stat } from "panelui-web/stat";
 import { lmClassName } from "../../shared/lm-identity";
-import { jobStates } from "../../shared/jobs";
+import { intelligenceNames } from "../../shared/assessment";
+import { jobStates, historyResults } from "../../shared/jobs";
 import type { Run } from "../../shared/types";
 import { date, download, score } from "../lib/api";
 
@@ -34,6 +35,8 @@ export default function Report({
   const [allCandidates, setAllCandidates] = useState(false);
   const [visible, setVisible] = useState(12);
   const fingerprint = run.fingerprint;
+  const assessment = run.status === "completed" ? run.assessment : undefined;
+  const ranked = run.reviewStatus === "approved" && !!run.assessment && run.mode !== "quick";
   const isLm = run.packageId === "ikaleio/lm-detector";
   const isEngine = run.packageId === "Bazaarlinkorg/LLMprobe-engine";
   const candidates = Object.entries(fingerprint?.matches || {}).sort(
@@ -63,7 +66,7 @@ export default function Report({
     verdict === "match"
       ? "success"
       : verdict === "mismatch"
-        ? "warning"
+        ? "destructive"
         : "neutral";
 
   return (
@@ -90,6 +93,15 @@ export default function Report({
       </Card.Header>
 
       <Card.Content className="space-y-6 pt-6">
+        {assessment && <div className="grid gap-3 sm:grid-cols-3" aria-label={t("检测结论")}>
+          {[
+            {label:"综合结果",result:assessment.overall,text:historyResults[assessment.overall]},
+            {label:"模型一致性",result:assessment.identity,text:historyResults[assessment.identity]},
+            {label:"智力检测",result:assessment.intelligence,text:intelligenceNames[assessment.intelligence]},
+          ].map(item=><div key={item.label} className="flex items-center justify-between gap-3 rounded-lg border border-border px-4 py-3">
+            <span className="text-sm">{t(item.label)}</span><span className="result-pill" data-result={item.result}>{t(item.text)}</span>
+          </div>)}
+        </div>}
         <div className="grid grid-cols-1 divide-y divide-border rounded-xl border border-border bg-muted/35 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="p-5">
             <Stat.Content>
@@ -128,7 +140,7 @@ export default function Report({
         {run.identity && <div className="rounded-xl border border-border px-5 py-3 text-sm space-y-2">
           <div className="flex justify-between gap-3"><span>LLMprobe-engine</span><span>{run.identity.family ?? "—"}</span></div>
           <div className="flex justify-between gap-3"><span>{t("固有知识探针")}</span><span>{run.identity.referenceModels ? t("{0} 个参考模型",{0:run.identity.referenceModels}) : t("参考数据不可用")}</span></div>
-          <div className="flex justify-between gap-3"><span>{t("V3H 指纹")}</span><span>{run.identity.v3h?.strongPass ? t("通过判定阈值") : run.identity.v3h?.policy ? t("证据不足") : t("无适用基准")}</span></div>
+          <div className="flex justify-between gap-3"><span>{t("分布指纹")}</span><span>{run.identity.v3h?.strongPass ? t("通过判定阈值") : run.identity.v3h?.policy ? t("证据不足") : t("无适用基准")}</span></div>
           <div className="flex justify-between gap-3"><span>{t("智力基准通过项")}</span><span>{run.identity.degradation.passed} / {run.identity.degradation.total} · {t({healthy:"正常",degraded:"降智风险",failed:"未通过",insufficient:"数据不足"}[run.identity.degradation.status])}</span></div>
         </div>}
         {run.benchmark && <div className="rounded-xl border border-border px-5 py-3 space-y-1">
@@ -138,7 +150,7 @@ export default function Report({
         </div>}
         <Alert variant="plain" tone={verdictTone}>
           <Alert.Icon />
-          <Alert.Title>{(isLm || isEngine) && fingerprint?.model ? (verdict === "insufficient" ? t("首位候选") : t(verdictNames[verdict])) + " · " + lmClassName(fingerprint.model) : t(verdictNames[verdict])}</Alert.Title>
+          <Alert.Title>{assessment ? t("模型一致性") + " · " : ""}{(isLm || isEngine) && fingerprint?.model ? (verdict === "insufficient" ? t("首位候选") : t(verdictNames[verdict])) + " · " + lmClassName(fingerprint.model) : t(verdictNames[verdict])}</Alert.Title>
           <Alert.Description>{run.evidence}</Alert.Description>
         </Alert>
 
@@ -297,13 +309,13 @@ export default function Report({
         <div className="flex flex-wrap items-center gap-2.5">
           <Button variant="outline" size="sm" onClick={exportReport}>
             <Download size={14} />{t("导出 JSON")}</Button>
-          {!demo && run.status === "completed" && <Badge variant={run.reviewStatus === "approved" ? "success" : "secondary"}>
-            {run.reviewStatus === "approved" ? t("已计入榜单") : run.reviewStatus === "rejected" ? t("已撤回榜单") : t("未计入榜单")}
+          {!demo && run.status === "completed" && <Badge variant={ranked ? "success" : "secondary"}>
+            {ranked ? t("已计入榜单") : run.reviewStatus === "rejected" ? t("已撤回榜单") : t("未计入榜单")}
           </Badge>}
         </div>
         {!demo && (
           <span className="text-xs text-muted-foreground">
-            {run.reviewNote || (run.status === "completed" ? t("数据不足，未计入榜单。") : t("检测完成后自动审核。"))}
+            {run.mode === "quick" || isLm ? t("快速测试结果不自动上榜。") : run.status === "completed" && !run.assessment ? t("旧版结果未计入当前榜单。") : run.reviewNote || (run.status === "completed" ? t("数据不足，未计入榜单。") : t("检测完成后自动审核。"))}
           </span>
         )}
       </Card.Footer>

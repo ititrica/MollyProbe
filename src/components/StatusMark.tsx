@@ -8,7 +8,7 @@ interface Props {
   status?: StatusMarkStatus; progress?: number; label?: ReactNode;
   size?: number; fontSize?: number; color?: string; doneColor?: string; errorColor?: string; strike?: boolean;
 }
-const labels = {pending:'等待测试',running:'采样中',done:'测试完成',failed:'采样失败',cancelled:'已停止',skipped:'无需测试'};
+const labels = {pending:'等待测试',running:'采样中',done:'测试完成',failed:'采样失败',cancelled:'已停止',skipped:'不适用'};
 export default function StatusMark({status='pending',progress,label,size=19,fontSize=13,color='currentColor',doneColor='var(--brand-accent-ink)',errorColor='var(--destructive)'}:Props) {
   const value=typeof progress==='number'&&Number.isFinite(progress)?Math.min(1,Math.max(0,progress)):undefined;
   const ink=status==='done'?doneColor:status==='failed'?errorColor:color;

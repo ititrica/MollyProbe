@@ -93,7 +93,7 @@ export function evaluateBazaar(probe: Probe, result: ProbeResult, previous: Prob
 export function summarizeBazaar(run: Run & {probes: Probe[]}) {
   const items=run.results.flatMap(result=>{
     const probe=run.probes.find(p=>p.id===result.probeId);
-    if(!probe||!['quality','bazaar'].includes(probe.checker))return [];
+    if(!probe||result.skipped||!['quality','bazaar'].includes(probe.checker))return [];
     return [{neutral:!!probe.neutral,status:result.status==='error'?'error' as const:'done' as const,
       passed:result.status==='error'?false:result.status==='passed'?true:result.status==='failed'?false:null}];
   });

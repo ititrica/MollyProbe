@@ -29,8 +29,8 @@ describe('separate mode plans',()=>{
     const full=enginePlan('full'),advanced=enginePlan('advanced');
     expect(PROBE_SUITE.every(p=>full.some(f=>f.benchmarkId===p.id))).toBe(true);
     for(const probe of advanced){const peer=full.find(p=>p.id===probe.id)!;expect(peer.prompt).toBe(probe.prompt);expect(peer.parameters).toEqual(probe.parameters);}
-    expect(advanced.filter(p=>p.stage==='knowledge')).toHaveLength(5);
-    expect(full.filter(p=>p.stage==='context')).toHaveLength(5);
+    expect(advanced.filter(p=>p.benchmarkId?.startsWith('ikp_'))).toHaveLength(5);
+    expect(full.filter(p=>p.benchmarkId==='context_length')).toHaveLength(5);
     expect(full.filter(p=>p.media)).toHaveLength(2);
     expect(full.filter(p=>p.benchmarkId==='adaptive_injection')).toHaveLength(2);
     expect(new Set(full.map(p=>p.id)).size).toBe(full.length);
@@ -48,7 +48,7 @@ describe('separate mode plans',()=>{
     const bad=answer(p,p.expected+' extra');evaluateBazaar(p,bad,[]);expect(bad.status).toBe('failed');
   });
   it('scores original context markers, preserves independent requests, and does not execute responses',()=>{
-    const levels=enginePlan('full').filter(p=>p.stage==='context');
+    const levels=enginePlan('full').filter(p=>p.benchmarkId==='context_length');
     for(const p of levels){expect(p.prompt.length).toBeGreaterThan(3900);const r=answer(p,p.expected.split('\n').slice(0,4).join(' '));evaluateBazaar(p,r,[]);expect(r.status).toBe('passed');}
     expect(new Set(levels.map(p=>p.id)).size).toBe(5);
   });
@@ -88,13 +88,13 @@ describe('category progress',()=>{
     const run=job();run.queueState='running';run.sampling![0].state='done';run.sampling![1].state='retrying';run.sampling![1].attempt=3;run.sampling![1].received=9999;
     const count=run.sampling!.filter(s=>s.stage==='identity').length;
     expect(stageProgress('identity',run)).toEqual({status:'running',progress:1/count});
-    expect(stageProgress('knowledge',run)).toEqual({status:'pending'});
+    expect(stageProgress('behavior',run)).toEqual({status:'pending'});
     run.queueState='cancelled';expect(stageProgress('identity',run)).toEqual({status:'cancelled',progress:1/count});
   });
   it('settled failures reach 100% but are not displayed as success',()=>{
-    const run=job();for(const s of run.sampling!.filter(s=>s.stage==='knowledge'))s.state='done';
-    run.sampling!.find(s=>s.stage==='knowledge')!.state='error';
-    expect(stageProgress('knowledge',run)).toEqual({status:'failed',progress:1});
+    const run=job();for(const s of run.sampling!.filter(s=>s.stage==='behavior'))s.state='done';
+    run.sampling!.find(s=>s.stage==='behavior')!.state='error';
+    expect(stageProgress('behavior',run)).toEqual({status:'failed',progress:1});
   });
 });
 

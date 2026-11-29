@@ -25,6 +25,7 @@ export function idleBehavior():BloubBehavior {
 export function bloubOutcome(run?:RunProgress):Outcome|undefined {
   if(run?.queueState==='failed'||run?.queueState==='cancelled')return run.queueState;
   if(run?.queueState!=='completed')return undefined;
+  if(run.assessment)return run.assessment.overall;
   const fingerprint=run.fingerprint;
   return recognitionResult(fingerprint?.verdict,fingerprint?.model,fingerprint?.valid_samples);
 }

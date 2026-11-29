@@ -15,7 +15,8 @@ import { Link } from "react-router-dom";
 
 const sortItems = [
   { value: "match", label: "信任度" },
-  { value: "success", label: "成功率" },
+  { value: "fingerprint", label: "指纹通过率" },
+  { value: "intelligence", label: "智力通过率" },
 ];
 
 export default function Leaderboard() {
@@ -39,9 +40,9 @@ export default function Leaderboard() {
   useEffect(load, []);
   const rows = useMemo(() => entries
     .filter(entry => entry.siteUrl.toLowerCase().includes(query.toLowerCase()))
-    .sort((a,b) => (sort === "success"
-      ? (b.successRate ?? -1) - (a.successRate ?? -1)
-      : b.matchRate - a.matchRate) || b.samples - a.samples), [entries, query, sort]);
+    .sort((a,b) => (sort === "fingerprint"
+      ? (b.fingerprintPassRate ?? -1) - (a.fingerprintPassRate ?? -1)
+      : sort === "intelligence" ? (b.intelligencePassRate ?? -1) - (a.intelligencePassRate ?? -1) : b.matchRate - a.matchRate) || b.samples - a.samples), [entries, query, sort]);
 
   return (
     <>
@@ -119,8 +120,9 @@ export default function Leaderboard() {
           <Table framed className="rank-table">
             <Table.Header>
               <Table.Row>
-                <Table.Head className="w-[22%]">{t("信任度")}</Table.Head>
-                <Table.Head className="w-[22%]">{t("成功率")}</Table.Head>
+                <Table.Head className="w-[18%]">{t("信任度")}</Table.Head>
+                <Table.Head className="w-[21%]">{t("指纹通过率")}</Table.Head>
+                <Table.Head className="w-[21%]">{t("智力通过率")}</Table.Head>
                 <Table.Head>{t("站点")}</Table.Head>
               </Table.Row>
             </Table.Header>
@@ -141,8 +143,11 @@ export default function Leaderboard() {
                         {trust === "high" ? t("高") : trust === "medium" ? t("中") : trust === "low" ? t("低") : "—"}
                       </Badge>
                     </Table.Cell>
-                    <Table.Cell className="font-medium tabular-nums text-foreground" title={t("已审核记录中，成功采样次数占请求次数的比例（含重试）")}>
-                      {entry.successRate == null ? "—" : `${Number(entry.successRate.toFixed(1))}%`}
+                    <Table.Cell className="font-medium tabular-nums text-foreground" title={t("相符报告占有效指纹报告的比例，疑似计入分母，数据不足除外")}>
+                      {entry.fingerprintPassRate == null ? "—" : `${Number(entry.fingerprintPassRate.toFixed(1))}%`}
+                    </Table.Cell>
+                    <Table.Cell className="font-medium tabular-nums text-foreground" title={t("智力基准通过报告占有效智力报告的比例，数据不足除外")}>
+                      {entry.intelligencePassRate == null ? "—" : `${Number(entry.intelligencePassRate.toFixed(1))}%`}
                     </Table.Cell>
                     <Table.Cell className="py-4 whitespace-normal break-all">
                       {siteUrl ? (

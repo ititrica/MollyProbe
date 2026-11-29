@@ -30,6 +30,12 @@ import type { DetectionMode } from "../../shared/jobs";
 import { useCompactNavigation } from "../lib/useCompactNavigation";
 import { api, json } from "../lib/api";
 
+const modeDescriptions = {
+  quick: "快速识别模型身份一致性，结果具有一定参考性。",
+  advanced: "更完善的模型指纹探针与降智测试，可靠性较高。",
+  full: "完整的模型测试，包括身份一致性、智力、安全与接口测试。",
+} as const;
+
 const defaultName = "默认";
 const emptyPreset: SitePreset = { name: "", baseUrl: "", apiKey: "", model: "", models: [] };
 
@@ -157,7 +163,7 @@ export default function Detector({visible}: {visible: boolean}) {
     setError("");
     const signal = signalArea.current;
     if (compact && signal) {
-      signal.scrollIntoView({
+      (signal.querySelector(".bloub-avatar") ?? signal).scrollIntoView({
         block: "center",
         behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
       });
@@ -186,7 +192,7 @@ export default function Detector({visible}: {visible: boolean}) {
         <h1>{t("模型一致性检测")}</h1>
       </div>
 
-      <div className="detector-layout" data-compact={compact || undefined}>
+      <div className="detector-layout" data-detection-mode={mode} data-compact={compact || undefined}>
         <Card as="section" className="detector-card min-w-0 overflow-hidden">
           <form
             onSubmit={(event) => {
@@ -196,6 +202,7 @@ export default function Detector({visible}: {visible: boolean}) {
             }}
           >
             <Card.Content className="detector-fields">
+              <div className="mode-settings">
               <div className="detector-preset-row">
               <Menu modal={false} onOpenChange={open => {
                 if (open) { focusNewPreset.current = false; setPresets(readPresets()); }
@@ -226,6 +233,8 @@ export default function Detector({visible}: {visible: boolean}) {
                     <Tabs.Trigger key={value} value={value} disabled={configurationLocked}>{t(label)}</Tabs.Trigger>)}
                 </Tabs.List>
               </Tabs>
+              </div>
+              <p className="mode-description" aria-live="polite">{t(modeDescriptions[mode])}</p>
               </div>
               <div className="relay-fields">
                 <Field name="provider" disabled={configurationLocked}>
@@ -379,7 +388,7 @@ export default function Detector({visible}: {visible: boolean}) {
         </Card>
 
         <div className="fingerprint-column" ref={signalArea}>
-          <FingerprintSignal key={mode + (tracked[mode] || "")} mode={mode} runId={tracked[mode]} visible={visible} submitting={submittingMode === mode} pausing={!!pausing[mode]} onProgress={onProgress} />
+          <FingerprintSignal mode={mode} runId={tracked[mode]} visible={visible} submitting={submittingMode === mode} pausing={!!pausing[mode]} onProgress={onProgress} />
         </div>
       </div>
     </>

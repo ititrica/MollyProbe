@@ -188,6 +188,7 @@ app.get('/api/runs/:id', async c => {
   const progress: RunProgress = {
     model: run.model, completed: run.completed, completedAt: run.completedAt, total: run.total,
     queueState: run.queueState, queueError: run.queueError, sampling: run.sampling, parallel: run.parallel,
+    assessment: run.assessment,
     fingerprint: run.fingerprint && {verdict: run.fingerprint.verdict, model: run.fingerprint.model, claimed_model: run.fingerprint.claimed_model, valid_samples: run.fingerprint.valid_samples},
   };
   return c.json(progress);
@@ -253,6 +254,7 @@ app.post('/api/runs/:id/cancel', async c => {
 });
 app.post('/api/runs/:id/submit', async c => {
   const row = await ownedRun(c); const run = readStoredRun(row);
+  if(!['advanced','full'].includes(run.mode??''))throw new AppError('仅高级和完整测试可上榜。',422);
   if (rankingOutcome(run) === 'insufficient') throw new AppError('数据不足，未计入榜单。', 422);
   if (run.reviewStatus === 'rejected') throw new AppError('此记录已被管理员撤回。', 409);
   await saveRun(c.env.DB, run);

@@ -7,6 +7,8 @@ import type { DetectionMode } from "../../shared/jobs";
 import { api, ApiError } from "../lib/api";
 import { engineStages, modeStages } from '../../shared/detection-plan';
 import { stageProgress } from "../lib/full-check-progress";
+import { historyResults } from '../../shared/jobs';
+import { intelligenceNames } from '../../shared/assessment';
 
 import { useBloubBehavior } from "../lib/useBloubBehavior";
 import { bloubOutcome } from "../lib/bloub-behavior";
@@ -16,7 +18,7 @@ import StatusMark, { type StatusMarkStatus } from "../components/StatusMark";
 type Phase = "idle" | "submitting" | "queued" | "running" | "pausing" | "paused" | "match" | "mismatch" | "unknown";
 const markStatus: Record<SampleProgress["state"], StatusMarkStatus> = {
   pending: "pending", requesting: "running", receiving: "running", retrying: "running",
-  done: "done", error: "failed", stopped: "cancelled",
+  done: "done", error: "failed", stopped: "cancelled", skipped: "skipped",
 };
 const labels: Record<Phase, string> = {
   idle: "等待检测", submitting: "正在提交", queued: "排队中", running: "检测中",
@@ -30,7 +32,7 @@ function phaseOf(run: RunProgress): Phase {
   if (run.queueState === "queued") return "queued";
   if (run.queueState === "running") return "running";
   if (run.queueState === "completed") {
-    const verdict = run.fingerprint?.verdict;
+    const verdict = run.assessment?.overall ?? run.fingerprint?.verdict;
     if (verdict === "match" || verdict === "mismatch") return verdict;
   }
   return "unknown";
@@ -55,6 +57,7 @@ function sampleLabel(sample: SampleProgress, now: number) {
     }
     case "done": return t("测试完成");
     case "error": return t("采样失败") + attempt;
+    case "skipped": return t("不适用");
     case "stopped": return t("已中断");
   }
 }
@@ -67,9 +70,11 @@ export default function FingerprintSignal({ mode, runId, visible, submitting, pa
   const [noticeStart, setNoticeStart] = useState<number>();
   const sawActive = useRef(false);
   const [run, setRun] = useState<RunProgress>();
+  const [loadedRunId,setLoadedRunId]=useState<string>();
   const [readState, setReadState] = useState<"ok" | "retrying" | "gone">("ok");
 
   useEffect(() => {
+    setNoticeStart(undefined);sawActive.current=false;setReadState('ok');
     if (!runId || !visible) return;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
@@ -78,6 +83,7 @@ export default function FingerprintSignal({ mode, runId, visible, submitting, pa
         const next = await api<RunProgress>("/api/runs/" + runId + "?view=progress", { signal: controller.signal });
         if (controller.signal.aborted) return;
         setRun(next);
+        setLoadedRunId(runId);
         progressCallback.current?.(next);
         setReadState("ok");
         if (next.queueState === "queued" || next.queueState === "running" || next.queueState === "pausing") {
@@ -105,14 +111,15 @@ export default function FingerprintSignal({ mode, runId, visible, submitting, pa
     return () => { controller.abort(); clearTimeout(timer); };
   }, [runId, visible]);
 
-  const phase = pausing ? "pausing" : submitting ? "submitting" : readState === "gone" ? "unknown" : run ? phaseOf(run) : runId ? "queued" : "idle";
+  const observed=runId&&loadedRunId===runId?run:undefined;
+  const phase = pausing ? "pausing" : submitting ? "submitting" : readState === "gone" ? "unknown" : observed ? phaseOf(observed) : runId ? "queued" : "idle";
   const [now,setNow] = useState(() => Date.now());
   useEffect(() => {
     if (phase !== "running" || !visible) return;
     const timer = setInterval(() => setNow(Date.now()),1000);
     return () => clearInterval(timer);
   },[phase,visible]);
-  const current = submitting || readState === "gone" ? undefined : run;
+  const current = submitting || readState === "gone" ? undefined : observed;
   const samples = current?.sampling ?? [];
   const working = phase === "submitting" || phase === "queued" || phase === "running" || phase === "pausing";
   const expression = useBloubBehavior({active:working,visible,samples:current?.sampling,reconnecting:readState==="retrying",
@@ -122,6 +129,7 @@ export default function FingerprintSignal({ mode, runId, visible, submitting, pa
   const fullCheck = (mode==='quick'?[]:samples).find(s => markStatus[s.state] === "running");
   const stages = modeStages[mode].map(stage => ({stage,...stageProgress(stage,current)}));
   const fingerprint = current?.fingerprint;
+  const assessment=mode!=='quick'&&current?.queueState==='completed'?current.assessment:undefined;
   const candidate = fingerprint?.model ? lmClassName(fingerprint.model) : undefined;
   const resultDetail = candidate && !working && phase !== "paused"
     ? (fingerprint?.claimed_model ? candidate : t("所选模型未收录 · 库内首位 {0}", {0:candidate}))
@@ -131,13 +139,16 @@ export default function FingerprintSignal({ mode, runId, visible, submitting, pa
     : !working && failures ? t("{0} 项采样失败", {0:failures}) : resultDetail);
   return (
     <figure className="fingerprint-signal" data-phase={phase} aria-label={t("检测状态")}>
-      <BloubAvatar working={working} expression={expression}
+      <BloubAvatar mode={mode} working={working} expression={expression}
         result={phase === "match" || phase === "mismatch" || phase === "unknown" ? phase : undefined}
         noticeStart={current ? noticeStart : undefined}/>
       <figcaption>
         <div role="status" aria-live="polite" aria-atomic="true">
-          <strong className="fingerprint-state">{t(labels[phase])}</strong>
-          {detail && <p className="fingerprint-detail">{detail}</p>}
+          <strong className="fingerprint-state">{t(assessment?historyResults[assessment.overall]:labels[phase])}</strong>
+          {assessment ? <div className="detection-dimensions">
+            <div><span>{t('模型一致性')}</span><span className="result-pill" data-result={assessment.identity}>{t(historyResults[assessment.identity])}</span></div>
+            <div><span>{t('智力检测')}</span><span className="result-pill" data-result={assessment.intelligence}>{t(intelligenceNames[assessment.intelligence])}</span></div>
+          </div> : detail && <p className="fingerprint-detail" title={detail}>{detail}</p>}
         </div>
         <ul className="sample-marks" data-mode={mode} aria-label={t("检测进度")}>
           {(mode==='quick'?[0,1,2]:[]).map(index => {
@@ -148,7 +159,7 @@ export default function FingerprintSignal({ mode, runId, visible, submitting, pa
             const progress = sample?.state === "receiving" && sample.received > 0 ? sampleFraction(sample) : undefined;
             const caption = sample ? sampleLabel(sample,now) : status === "done" ? t("测试完成") : t("等待测试");
             return <li key={index} title={sample?.lastError || caption || undefined}>
-              <StatusMark status={status} progress={progress} label={t("样本 {0}", {0:index+1})} size={19} fontSize={13}
+              <StatusMark status={status} progress={progress} label={t("数组样本 {0}", {0:index+1})} size={19} fontSize={13}
                 color={status === "running" ? "var(--brand-accent-ink)" : "var(--foreground)"}
                 doneColor="var(--brand-accent-ink)" errorColor="var(--destructive)" strike={false}/>
               <small title={caption}>{caption}</small>
@@ -158,11 +169,11 @@ export default function FingerprintSignal({ mode, runId, visible, submitting, pa
             <StatusMark status={status} progress={progress} label={t(engineStages[stage])} size={19} fontSize={13}
               color={status === "running" ? "var(--brand-accent-ink)" : "var(--foreground)"}
               doneColor="var(--brand-accent-ink)" errorColor="var(--destructive)" strike={false}/>
-            <small>{status === "done" ? t("测试完成") : status === "failed" ? t("采样失败") : status === "cancelled" ? t("已停止") : status === "pending" ? t("等待测试") : `${Math.floor((progress??0) * 100)}%`}</small>
+            <small>{status === "skipped" ? t("不适用") : status === "done" ? t("测试完成") : status === "failed" ? t("采样失败") : status === "cancelled" ? t("已停止") : status === "pending" ? t("等待测试") : `${Math.floor((progress??0) * 100)}%`}</small>
           </li>)}
         </ul>
         {fullCheck && <p className="full-check-progress">
-          {fullCheck.name} · {sampleLabel(fullCheck,now)}
+          {sampleLabel(fullCheck,now)}
         </p>}
         {runId && !submitting && readState !== "gone" && <Link className="fingerprint-report" to={"/reports/" + runId}>{t("查看报告")}</Link>}
       </figcaption>

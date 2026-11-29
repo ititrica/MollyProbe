@@ -68,7 +68,7 @@ export function loadEngineReferences(): Promise<EngineReferences> {
 const coreRequired=['identity_style_en','identity_style_zh_tw','identity_reasoning_shape','identity_json_discipline',
   'submodel_cutoff','submodel_capability','submodel_refusal','identity_refusal_pattern'];
 export function engineIdentity(job:Run & {probes:Probe[]}, references:EngineReferences={rows:[],status:'unavailable'}):FingerprintSummary {
-  const identityProbes=job.probes.filter(p=>['identity','knowledge','capability','v3h'].includes(p.stage??''));
+  const identityProbes=job.probes.filter(p=>['identity','submodel','behavior','knowledge','capability','v3h'].includes(p.stage??''));
   const identityIds=new Set(identityProbes.map(p=>p.id));
   const valid=job.results.filter(r=>identityIds.has(r.probeId)&&!['error','unknown'].includes(r.status));
   const summary:FingerprintSummary={verdict:'insufficient',model:null,claimed_model:job.model,matches:{},thresholds:{},
@@ -76,11 +76,11 @@ export function engineIdentity(job:Run & {probes:Probe[]}, references:EngineRefe
     quality_status:'insufficient',scoring_version:engineVersion};
   if(job.results.length!==job.probes.length){summary.reasons=['LLMprobe 采样尚未完成'];return summary;}
   const responses:Record<string,string>={};
-  for(const r of valid){const p=job.probes.find(p=>p.id===r.probeId)!;if(p.stage!=='v3h')responses[p.benchmarkId!]=r.response;}
+  for(const r of valid){const p=job.probes.find(p=>p.id===r.probeId)!;if(!p.id.startsWith('v3h:'))responses[p.benchmarkId!]=r.response;}
   const canaries=job.results.filter(r=>r.probeId.startsWith('canary:'));
   const canaryPassed=canaries.filter(r=>r.status==='passed').length;
   // Original canary-runner thresholds (0.8 / 0.5); transport gaps stay unknown.
-  const canaryStatus=canaries.length!==10||canaries.some(r=>r.status==='error')?'insufficient':canaryPassed/10>=.8?'healthy':canaryPassed/10>=.5?'degraded':'failed';
+  const canaryStatus=canaries.length!==10||canaries.some(r=>!['passed','failed'].includes(r.status))?'insufficient':canaryPassed/10>=.8?'healthy':canaryPassed/10>=.5?'degraded':'failed';
   job.identity={engine:engineVersion,status:'insufficient_data',family:null,confidence:'low',
     referenceModels:new Set(references.rows.map(r=>r.modelId)).size,referenceStatus:references.status,
     referenceSnapshot:references.hash?{hash:references.hash,fetchedAt:references.fetchedAt!}:undefined,

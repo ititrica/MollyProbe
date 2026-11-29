@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { readFile } from 'node:fs/promises';
 import { automaticReviewStatements, leaderboard, rankingPeriods, refreshReview } from '../server/leaderboard';
+import { assessDetection } from '../shared/assessment';
 import type { Run } from '../shared/types';
 
 let mf: Miniflare, db: D1Database;
@@ -9,7 +10,7 @@ beforeAll(async () => {
   mf = new Miniflare(convertV4MiniflareOptions({ modules:true,
     script:'export default {fetch(){return new Response("test")}}', d1Databases:['DB'] }));
   db = await mf.getD1Database('DB') as unknown as D1Database;
-  for (const name of ['0000_initial.sql','0001_job_queue.sql','0002_automatic_ranking.sql']) {
+  for (const name of ['0000_initial.sql','0001_job_queue.sql','0002_automatic_ranking.sql','0003_dual_core_ranking.sql']) {
     for (const sql of (await readFile('drizzle/'+name,'utf8')).split('--> statement-breakpoint')) {
       if (sql.trim()) await db.prepare(sql).run();
     }
@@ -18,16 +19,17 @@ beforeAll(async () => {
 afterAll(async () => { await mf?.dispose(); });
 beforeEach(async () => { await db.batch([db.prepare('DELETE FROM runs'), db.prepare('DELETE FROM ranking_receipts')]); });
 
-async function detect(at: string, options: {outcome?: string; site?: string; remark?: string; retry?: number; state?: string} = {}) {
+async function detect(at: string, options: {outcome?: string; site?: string; remark?: string; retry?: number; state?: string; mode?: 'quick'|'advanced'|'full'; intelligence?:number|null} = {}) {
   const outcome = options.outcome ?? 'match';
   const id = crypto.randomUUID();
-  const run = { id, status:options.state ?? 'completed', reviewStatus:'private', reviewNote:'',
+  const run = { id, mode:options.mode??'advanced', identity:{degradation:{passed:options.intelligence??10,total:10,status:options.intelligence===null?'insufficient':(options.intelligence??10)>=8?'healthy':'degraded'}}, status:options.state ?? 'completed', reviewStatus:'private', reviewNote:'',
     baseUrl: options.site ?? 'https://relay.example/v1', providerName:options.remark ?? '私人备注',
     fingerprint:{verdict: outcome === 'suspected' ? 'insufficient' : outcome,
       model: outcome === 'insufficient' ? null : 'candidate', valid_samples:outcome === 'insufficient' ? 0 : 3},
     results: Array.from({length:3}, () => ({status:'observed'})),
     sampling:[{attempt:options.retry ?? 1},{attempt:1},{attempt:1}],
   } as Run;
+  run.assessment=assessDetection(run);
   await db.prepare(`INSERT INTO runs(id,owner_id,provider_name,model,protocol,suite,suite_version,status,data,created_at,updated_at)
     VALUES(?,'owner',?,'model','openai','quick','v1',?,?,?,?)`).bind(id,run.providerName,run.status,JSON.stringify(run),at,at).run();
   const statements = automaticReviewStatements(db,run,new Date(at));
@@ -37,6 +39,29 @@ async function detect(at: string, options: {outcome?: string; site?: string; rem
 }
 
 describe('automatic ranking admissions', () => {
+  it('excludes quick tests even with passing core data and preserves separate report pass rates',async()=>{
+    for(let i=0;i<4;i++)expect((await detect('2026-11-23T01:00:00Z',{mode:'quick'})).reviewStatus).toBe('private');
+    expect((await leaderboard(db))).toEqual([]);
+    const first=await detect('2026-11-23T01:00:00Z',{mode:'advanced',intelligence:7,retry:3});
+    const second=await detect('2026-11-23T01:00:00Z',{mode:'full',outcome:'mismatch',intelligence:10});
+    const third=await detect('2026-11-23T01:00:00Z',{mode:'full',outcome:'suspected',intelligence:10});
+    expect([first,second,third].map(r=>r.reviewStatus)).toEqual(['approved','approved','approved']);
+    const [row]=await leaderboard(db);
+    expect(row.matchRate).toBe(0);expect(row.fingerprintPassRate).toBeCloseTo(100/3);expect(row.intelligencePassRate).toBeCloseTo(200/3);
+    expect(row).toMatchObject({samples:3,fingerprintSamples:3,intelligenceSamples:3});
+  });
+  it('excludes unknown dimensions from their denominator and keeps receipts after report expiry',async()=>{
+    await detect('2026-11-23T01:00:00Z',{outcome:'mismatch',intelligence:null});
+    await detect('2026-11-23T01:00:00Z',{outcome:'insufficient',intelligence:4});
+    await db.prepare('DELETE FROM runs').run();
+    expect((await leaderboard(db))[0]).toMatchObject({samples:2,matchRate:0,fingerprintPassRate:0,intelligencePassRate:0,fingerprintSamples:1,intelligenceSamples:1});
+  });
+  it('does not reinterpret legacy request availability as new dimension pass rates',async()=>{
+    const old=await detect('2026-11-23T01:00:00Z');
+    await db.prepare('UPDATE ranking_receipts SET scoring_version=NULL,fingerprint_outcome=NULL,intelligence_outcome=NULL WHERE run_id=?').bind(old.id).run();
+    expect(await leaderboard(db)).toEqual([]);
+    expect((await db.prepare('SELECT COUNT(*) n FROM ranking_receipts').first<{n:number}>())?.n).toBe(1);
+  });
   it('uses Shanghai midnight, Monday weeks and calendar months including year rollover', () => {
     expect(rankingPeriods(new Date('2026-11-29T15:59:59Z'))).toEqual({day:'2026-11-29',week:'2026-11-23',month:'2026-11'});
     expect(rankingPeriods(new Date('2026-11-29T16:00:00Z'))).toEqual({day:'2026-11-30',week:'2026-11-30',month:'2026-11'});
@@ -51,11 +76,12 @@ describe('automatic ranking admissions', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({siteUrl:'https://relay.example',samples:3});
     expect(rows[0].matchRate).toBeCloseTo(100/3);
-    expect(rows[0].successRate).toBeCloseTo(900/11);
+    expect(rows[0].fingerprintPassRate).toBeCloseTo(100/3);
+    expect(rows[0].intelligencePassRate).toBe(100);
     expect(JSON.stringify(rows)).not.toContain('备注');
   });
   it('does not consume quotas for insufficient or unfinished work', async () => {
-    for (const options of [{outcome:'insufficient'},{state:'running'},{state:'cancelled'}]) {
+    for (const options of [{outcome:'insufficient'},{state:'running'},{state:'cancelled'},{mode:'quick' as const},{intelligence:null}]) {
       expect((await detect('2026-11-23T01:00:00Z',options)).reviewStatus).toBe('private');
     }
     expect((await db.prepare('SELECT COUNT(*) AS n FROM ranking_receipts').first<{n:number}>())?.n).toBe(0);
