@@ -4,7 +4,7 @@ import type { AigCheck, AigSummary } from '../../shared/aig';
 import type { SamplingEvents } from '../lm-provider';
 import { requestHeaders, providerRoot } from '../lm-provider';
 import { endpoint } from '../provider';
-import { AppError, boundedJson, validatePublicUrl } from '../security';
+import { AppError, boundedJson, validatePublicUrl, type PublicUrlValidator } from '../security';
 import { emptyResult, retryAig } from './audit';
 const suspects=['kiro','amazon q','bedrock','nova','titan','guardrails','aws','firewall'];
 export interface SignatureContext {content?:Record<string,unknown>[];signature?:string;prompt?:string}
@@ -29,12 +29,12 @@ export function signatureStructure(signature:string) {
   const info=parseSignature(signature),ceiling=Math.min(8,Math.log2(Math.max(1,info.length)));
   return {info,passed:!info.error&&info.total>=32&&info.length>=16&&ceiling>0&&info.entropy/ceiling>=.85};
 }
-export async function sampleAigSignature(run:Run,key:string,probe:Probe,context:SignatureContext,events:SamplingEvents,signal:AbortSignal) {
+export async function sampleAigSignature(run:Run,key:string,probe:Probe,context:SignatureContext,events:SamplingEvents,signal:AbortSignal,validateUrl:PublicUrlValidator=validatePublicUrl) {
   signal.throwIfAborted();
   const phase=String(probe.parameters!.signaturePhase);
   if(run.protocol!=='anthropic')return {...emptyResult(probe),skipped:true,comparison:'当前协议不适用原生思考签名检测'};
   if(phase==='replay'&&!context.signature)return {...emptyResult(probe),skipped:true,comparison:'未取得可回放的签名'};
-  const root=providerRoot(await validatePublicUrl(run.baseUrl));
+  const root=providerRoot(await validateUrl(run.baseUrl));
   return retryAig(probe,events,signal,async()=>{
     const body:Record<string,unknown>={model:run.model,max_tokens:probe.parameters!.max_tokens,messages:[{role:'user',content:probe.prompt}]};
     if(phase==='harvest')body.thinking={type:'adaptive',display:'omitted'};

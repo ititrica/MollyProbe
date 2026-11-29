@@ -13,3 +13,6 @@ outputs/
 .openai/
 wrangler.production.jsonc
 *.log
+
+# Standalone server state
+data/

@@ -3,7 +3,7 @@ import { StreamEvidence } from './aig/stream';
 import type { Probe, ProbeResult, Protocol, Run } from '../shared/types';
 import { maxSampleAttempts } from '../shared/types';
 import { completionBody, parseNumbers, readCompletion } from './vendor/lm-detector/core.mjs';
-import { AppError, maskSecret, validatePublicUrl, boundedJson } from './security';
+import { AppError, maskSecret, validatePublicUrl, boundedJson, rethrowSamplingLimit, type PublicUrlValidator } from './security';
 import { endpoint } from './provider';
 
 const paths: Record<Protocol,string> = { openai: 'chat/completions', responses: 'responses', anthropic: 'messages' };
@@ -112,7 +112,7 @@ export interface SamplingEvents {
   attempt(number: number, retrying: boolean, error?: string): void;
   receiving(count: number): void;
 }
-export async function sampleLm(run: Run, apiKey:string, probe:Probe, events?:SamplingEvents, signal?:AbortSignal):Promise<ProbeResult> {
+export async function sampleLm(run: Run, apiKey:string, probe:Probe, events?:SamplingEvents, signal?:AbortSignal, validateUrl:PublicUrlValidator=validatePublicUrl):Promise<ProbeResult> {
   signal?.throwIfAborted();
   const preferred: Protocol = run.baseUrl.endsWith('/messages') ? 'anthropic'
     : run.baseUrl.endsWith('/responses') ? 'responses' : run.baseUrl.endsWith('/chat/completions') ? 'openai'
@@ -125,7 +125,7 @@ export async function sampleLm(run: Run, apiKey:string, probe:Probe, events?:Sam
   const cap = events ? expected : undefined;
   let protocolIndex = 0;
   let compact = false;
-  const root = providerRoot(await validatePublicUrl(run.baseUrl));
+  const root = providerRoot(await validateUrl(run.baseUrl));
   // Legacy browser-stepped runs may negotiate a protocol, but are never automatically replayed.
   const budget = events ? maxSampleAttempts : order.length;
   for (let attempt = 1; attempt <= budget; attempt++) {
@@ -204,6 +204,7 @@ export async function sampleLm(run: Run, apiKey:string, probe:Probe, events?:Sam
       break;
     } catch (error) {
       signal?.throwIfAborted();
+      rethrowSamplingLimit(error);
       result.error = error instanceof AppError ? error.message : '上游请求中断或回复不完整，此次采样未计入。';
       if (fallback) protocolIndex++;
       else if (!events) break;

@@ -56,3 +56,7 @@ Cloudflare 生产配置从 `wrangler.production.example.jsonc` 复制并填写�
 Copyright (c) 2026 MollyProbe contributors. 项目代码采用 **GNU AGPL v3 only**；部署修改版时，须按该许可向网络使用者提供相应源码。导航中的 GitHub 入口提供源码访问；派生部署应更新为对应源码地址。
 
 公开指纹、题库、评分规则与第三方组件保留原版权及许可，见 [第三方声明](THIRD_PARTY_NOTICES.md)。厂商图标和商标归对应权利人，软件许可不授予商标权。未包含非商业限定的旧 meow 实现或 Commons Clause 状态组件。
+
+## 自建服务器（Docker）
+
+参见 [自建部署说明](docs/SELF-HOSTING.md)。生产版本使用原生 Node.js 和 SQLite；同时执行最多 6 个检测任务，其余 FIFO 排队。每个任务的快速 3 路、高级/完整 5 路并发和串行开关保持不变。

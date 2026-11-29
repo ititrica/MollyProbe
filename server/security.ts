@@ -1,4 +1,11 @@
 export class AppError extends Error { constructor(message: string, public status = 400) { super(message); } }
+export class SamplingLimitError extends AppError {
+  constructor() { super('检测服务达到单次请求上限，检测已停止，请重新提交。', 503); }
+}
+export function rethrowSamplingLimit(error: unknown): void {
+  if (error instanceof SamplingLimitError) throw error;
+  if (error instanceof Error && /too many (?:subrequests|api requests)|subrequest limit|exceeded.*subrequest/i.test(error.message)) throw new SamplingLimitError();
+}
 export function normalizeBaseUrl(raw: string): string {
   let url: URL;
   try { url = new URL(raw); } catch { throw new AppError('请输入完整的 HTTPS API 地址。'); }
@@ -37,9 +44,25 @@ export async function validatePublicUrl(raw: string, fetcher: typeof fetch = fet
       return (data.Answer || []).filter(r => r.type === 1 || r.type === 28).map(r => r.data);
     }));
     records = answers.flat();
-  } catch { throw new AppError('无法安全解析该 API 域名，请检查域名后重试。', 422); }
+  } catch (error) { rethrowSamplingLimit(error); throw new AppError('无法安全解析该 API 域名，请检查域名后重试。', 422); }
   if (!records.length || records.some(r => !isPublicAddress(r))) throw new AppError('API 域名未解析到允许的公网地址。', 422);
   return normalized;
+}
+export type PublicUrlValidator = (raw: string) => Promise<string>;
+/** One queue alarm only: coalesce A/AAAA checks for concurrent samples and
+ * retries. A new alarm creates a fresh scope and checks DNS again. Never keep
+ * this cache on the Durable Object or share it across jobs/invocations. */
+export function createUrlValidationScope(fetcher: typeof fetch = fetch): PublicUrlValidator {
+  const pending = new Map<string, Promise<string>>();
+  return raw => {
+    const normalized = normalizeBaseUrl(raw);
+    let validation = pending.get(normalized);
+    if (!validation) {
+      validation = validatePublicUrl(normalized, fetcher);
+      pending.set(normalized, validation);
+    }
+    return validation;
+  };
 }
 export async function boundedJson(response: Response, limit = 262144): Promise<any> {
   if (Number(response.headers.get('content-length')) > limit) throw new AppError('上游响应超过大小限制。', 502);

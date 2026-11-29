@@ -2,7 +2,7 @@
 import data from '../vendor/tencent-api-checker/audit-data.json';
 import type { Probe, ProbeResult, Run } from '../../shared/types';
 import type { AigCheck } from '../../shared/aig';
-import { AppError, boundedJson, validatePublicUrl } from '../security';
+import { AppError, boundedJson, validatePublicUrl, rethrowSamplingLimit, type PublicUrlValidator } from '../security';
 import { endpoint } from '../provider';
 import { providerRoot, requestHeaders, type SamplingEvents } from '../lm-provider';
 export const inferFamilies=(text:string)=>Object.entries(data.FAMILY_ALIASES).filter(([,aliases])=>aliases.some(a=>text.toLowerCase().includes(a))).map(([family])=>family);
@@ -76,12 +76,12 @@ export async function retryAig(probe:Probe,events:SamplingEvents,signal:AbortSig
     if(attempt>1){events.attempt(attempt,true,error);await new Promise<void>((resolve,reject)=>{const abort=()=>{clearTimeout(timer);reject(signal.reason);};const timer=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve();},600*(attempt-1));signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();});}
     events.attempt(attempt,false);
     try {const result=await request(attempt);signal.throwIfAborted();return {...result,latencyMs:Date.now()-start};}
-    catch(e){signal.throwIfAborted();error=e instanceof AppError?e.message:'请求失败或响应格式不正确';}
+    catch(e){signal.throwIfAborted();rethrowSamplingLimit(e);error=e instanceof AppError?e.message:'请求失败或响应格式不正确';}
   }
   return {...emptyResult(probe),status:'error',error,latencyMs:Date.now()-start};
 }
-export async function sampleModels(run:Run,key:string,probe:Probe,events:SamplingEvents,signal:AbortSignal) {
-  const root=providerRoot(await validatePublicUrl(run.baseUrl));
+export async function sampleModels(run:Run,key:string,probe:Probe,events:SamplingEvents,signal:AbortSignal,validateUrl:PublicUrlValidator=validatePublicUrl) {
+  const root=providerRoot(await validateUrl(run.baseUrl));
   const result=await retryAig(probe,events,signal,async attempt=>{
     const protocol=run.protocol==='anthropic'&&attempt===1?'anthropic':'openai';
     const response=await fetch(endpoint(root,'models'),{headers:requestHeaders(protocol,key),redirect:'manual',signal:AbortSignal.any([signal,AbortSignal.timeout(30000)])});

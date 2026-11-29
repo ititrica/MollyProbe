@@ -54,8 +54,8 @@ async function completeRun(user:string):Promise<Run>{
 }
 beforeAll(async()=>{
   temp=await mkdtemp(join(tmpdir(),'molly-backend-test-'));
-  const bundle=await build({entryPoints:['server/index.ts'],bundle:true,write:false,format:'esm',loader:{'.bin':'binary'},platform:'browser',target:'es2022',charset:'utf8'});
-  mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-11-28',d1Databases:['DB'],durableObjects:{JOB_QUEUE:'ProbeQueue'},bindings:{APP_ENV:'development',APP_SURFACE:'probe',APP_ADMIN_URL:adminOrigin,APP_RANK_URL:rankOrigin,SURFACE_GATEWAY_SECRET:gatewaySecret,ADMIN_PASSWORD:password},outboundService:async(req:any)=>{
+  const bundle=await build({entryPoints:['tests/fixtures/quota-worker.ts'],bundle:true,write:false,format:'esm',loader:{'.bin':'binary'},platform:'browser',external:['node:*'],target:'es2022',charset:'utf8'});
+  mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-11-28',compatibilityFlags:['nodejs_compat'],d1Databases:['DB'],durableObjects:{JOB_QUEUE:'ProbeQueue'},bindings:{APP_ENV:'development',APP_SURFACE:'probe',APP_ADMIN_URL:adminOrigin,APP_RANK_URL:rankOrigin,SURFACE_GATEWAY_SECRET:gatewaySecret,ADMIN_PASSWORD:password},outboundService:async(req:any)=>{
     const url=new URL(req.url);
     if(url.hostname==='cloudflare-dns.com')return new MFResponse(JSON.stringify({Status:0,Answer:[{type:1,data:'8.8.8.8'}]}));
     if(url.hostname!=='fixture.example')throw new Error('Unexpected external fetch');

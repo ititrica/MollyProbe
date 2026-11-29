@@ -14,3 +14,9 @@
 - `scripts/build-worker.mjs`：本地自包含 Worker 与 Cloudflare 静态资源 Worker 两种产物。
 
 执行过但未持久化的采样不自动重复；运行中任务失去内存凭据会失败并提示重提。数字指纹身份、客观能力评分、观察性行为证据分别展示。当前基准与许可见 BENCHMARKS.md、THIRD_PARTY_NOTICES.md。
+
+## 自建服务器
+
+`server/native/` 使用 Node.js、Hono 和 SQLite WAL，Docker 独立运行。全站最多 6 个任务，剩余按提交时间排队；任务内保留快速 3 路、高级/完整 5 路或串行。复用 `sampleJobWindow` 执行器、评分、鉴权和查询，不使用 Miniflare。原 Cloudflare 执行器仍保留：单次闹钟最多接纳 12 项，含最多 3 次尝试及共享 DNS 验证不超过 38 个外部请求；原生服务不受该调用预算限制。
+
+每次新建源站连接再次校验实际 DNS 地址，拒绝私网与保留地址；API Key 和签名上下文只在任务内存中。退出时停止活动/等待任务，保存已完成结果；重启不会重放付费请求。Status 使用独立定时器和持久化快照，每 6 分钟采集一次。

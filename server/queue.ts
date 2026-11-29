@@ -1,5 +1,5 @@
 import { sampleAigSignature, type SignatureContext } from './aig/signature';
-import { AppError } from './security';
+import { AppError, createUrlValidationScope, rethrowSamplingLimit } from './security';
 import { enginePackage } from './engine-plan';
 import { evaluateAudit, evaluateGsm, sampleModels } from './aig/audit';
 import { sampleLm } from './lm-provider';
@@ -127,7 +127,14 @@ export class ProbeQueue {
     });
   }
 
-  private async sampleBatch(job: StoredJob, key: string, lock: string, signal: AbortSignal) {
+  private sampleBatch(job:StoredJob,key:string,lock:string,signal:AbortSignal) {
+    const signature=this.signatures.get(job.id)??{};this.signatures.set(job.id,signature);
+    return sampleJobWindow(job,key,lock,signal,this.env.DB,signature);
+  }
+}
+
+export async function sampleJobWindow(job:StoredJob,key:string,lock:string,signal:AbortSignal,db:D1Database,signature:SignatureContext={},maxSamples?:number) {
+    const validateUrl = createUrlValidationScope();
     const sampling = job.sampling ??= pendingSamples(job.probes);
     const settled = new Map(job.results.map(result => [result.probeId, result]));
     const slots = job.probes.map(probe => settled.get(probe.id));
@@ -153,13 +160,13 @@ export class ProbeQueue {
       lastWrite = now;
       const snapshot = JSON.stringify(job);
       writes = writes.then(async () => {
-        await this.env.DB.prepare('UPDATE runs SET data=? WHERE id=? AND lock_token=?')
+        await db.prepare('UPDATE runs SET data=? WHERE id=? AND lock_token=?')
           .bind(snapshot,job.id,lock).run();
       });
       // A failed checkpoint is handled after all paid calls settle.
       void writes.catch(() => {});
     };
-    await runSampleWindow(job,async index => {
+    try { await runSampleWindow(job,async index => {
       const probe = job.probes[index];
       const item = sampling[index];
       let result: ProbeResult;
@@ -181,14 +188,15 @@ export class ProbeQueue {
           },
         };
         if(probe.id.startsWith('aig-signature:')){
-          const context=this.signatures.get(job.id)??{};this.signatures.set(job.id,context);
-          result=await sampleAigSignature(job,key,probe,context,events,signal);
-        }else if(probe.benchmarkId==='models')result=await sampleModels(job,key,probe,events,signal);
-        else result=await sampleLm(job,key,probe,events,signal);
+          const context=signature;
+          result=await sampleAigSignature(job,key,probe,context,events,signal,validateUrl);
+        }else if(probe.benchmarkId==='models')result=await sampleModels(job,key,probe,events,signal,validateUrl);
+        else result=await sampleLm(job,key,probe,events,signal,validateUrl);
         evaluateAudit(probe,result,job.model);
         evaluateGsm(probe,result);
       } catch (error) {
         if(signal.aborted){item.state='stopped';return;}
+        rethrowSamplingLimit(error);
         result = {probeId:probe.id, cellId:probe.cellId, name:probe.name, category:probe.category,
           status:'error', expected:'', passed:false, response:'', inputTokens:null, outputTokens:null,
           reportedModel:null, latencyMs:0, error:error instanceof AppError ? error.message : '采样未完成。'};
@@ -205,8 +213,8 @@ export class ProbeQueue {
       item.lastError = result.error;
       job.completed = job.results.length;
       checkpoint(true);
-    },signal);
-    clearTimeout(trailing);
-    await writes;
-  }
+    },signal,{maxSamples}); } finally {
+      clearTimeout(trailing);
+      await writes;
+    }
 }

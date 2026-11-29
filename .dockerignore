@@ -11,3 +11,5 @@ tests
 docs
 *.log
 .DS_Store
+
+data
