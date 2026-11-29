@@ -32,8 +32,8 @@ import { api, json } from "../lib/api";
 
 const modeDescriptions = {
   quick: "快速识别模型身份一致性，结果具有一定参考性。",
-  advanced: "更完善的模型指纹探针与降智测试，可靠性较高。",
-  full: "完整的模型测试，包括身份一致性、智力、安全与接口测试。",
+  advanced: "模型身份交叉核验与数学推理能力测试。",
+  full: "身份、推理能力与中转接口审计，含适用的原生协议验证。",
 } as const;
 
 const defaultName = "默认";
@@ -170,7 +170,7 @@ export default function Detector({visible}: {visible: boolean}) {
     }
     ticket.current ||= crypto.randomUUID();
     try {
-      const {id} = await api<{id:string}>("/api/jobs",json({id:ticket.current, mode, model, baseUrl, providerName, apiKey, parallel: mode === "quick" ? parallel : undefined}));
+      const {id} = await api<{id:string}>("/api/jobs",json({id:ticket.current, mode, model, baseUrl, providerName, apiKey, parallel}));
       ticket.current = "";
       setProgress(previous=>({...previous,[mode]:undefined}));
       setTracked(previous => ({...previous, [mode]: id}));
@@ -347,9 +347,9 @@ export default function Detector({visible}: {visible: boolean}) {
 
               <div className="detection-options">
                 <div className="sampling-switch">
-                  <Switch id="parallel-requests" label={t("并发请求")} checked={mode === "quick" && parallel}
-                    onCheckedChange={setParallel} disabled={configurationLocked || mode !== "quick"} />
-                  <Label htmlFor="parallel-requests" disabled={mode !== "quick"}>{t("并发请求")}</Label>
+                  <Switch id="parallel-requests" label={t("并发请求")} checked={parallel}
+                    onCheckedChange={setParallel} disabled={configurationLocked} />
+                  <Label htmlFor="parallel-requests">{t("并发请求")}</Label>
                 </div>
                 {counts[mode] && <span className="text-xs text-muted-foreground">{t("{0} 项测试",{0:counts[mode]!})}</span>}
               </div>

@@ -73,7 +73,7 @@ export default function AnimationPreview(){
           <div role="status"><strong className="fingerprint-state">{t(label)}</strong></div>
           <ul className="sample-marks">{[0,1,2].map(i=><li key={i}>
             <StatusMark label={t('数组样本 {0}',{0:i+1})} status={working?'running':phase==='failed'?'failed':result?'done':phase==='paused'?'cancelled':'pending'}
-              progress={working?Math.min(.99,progress*(1-i*.14)):undefined} size={19} fontSize={13}
+              progress={working&&progress>0?Math.min(.99,progress*(1-i*.14)):undefined} size={19} fontSize={13}
               color="var(--brand-accent-ink)" doneColor="var(--brand-accent-ink)" strike={false}/>
             <small>{working?Math.floor(progress*(1-i*.14)*100)+'%':t(phase==='failed'?'采样失败':result?'测试完成':phase==='paused'?'已中断':'等待测试')}</small>
           </li>)}</ul>

@@ -19,6 +19,10 @@ npx wrangler deploy --config wrangler.production.jsonc --upload-source-maps=fals
 
 Status 首次访问后启动共享采集，每 6 分钟一轮，保留 60 分钟。API Key 仅在任务进程内存中；重启、部署或平台实例重建会使进行中检测中断。已发送请求不会自动重放。部署前等待活动任务结束。
 
+管理员可在 `/admin` 的「站点设置 → 修改密码」更改密码。`ADMIN_PASSWORD` 只在尚未设置数据库密码时用于初始登录；改密后以 D1 中的加盐 PBKDF2-SHA256 哈希为准，普通部署和 Secret 更新不会覆盖它。哈希使用 100,000 次迭代，适配 [workerd 的 PBKDF2 上限](https://github.com/cloudflare/workerd/issues/1346)，同时要求至少 16 位密码并限制登录/改密尝试次数。成功改密会注销所有管理员会话，不影响访客会话或检测数据。
+
+若遗忘密码，维护者可先备份 D1，确认 Secret 已设置新初始密码，再通过维护操作删除 `admin_credentials` 的单例行并撤销全部管理员会话，使初始密码重新生效。不要清空整库或在公开源码、命令历史中写入密码。
+
 验证 HTTPS、静态资源、API、后台鉴权、robots/sitemap 与实际状态采集。免费额度不是无限资源保证；实际限制以账号配置与 Cloudflare 官方文档为准。
 
 参考：[Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)、[Static Assets](https://developers.cloudflare.com/workers/static-assets/binding/)。

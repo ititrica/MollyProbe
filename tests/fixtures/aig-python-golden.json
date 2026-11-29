@@ -1,0 +1,7254 @@
+{
+  "source": "Tencent/AI-Infra-Guard@cae129bc",
+  "normalize": [
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "en",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ru",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "zh",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num100-random",
+        "lang": "ar",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "en",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ru",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "zh",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num10-random",
+        "lang": "ar",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "en",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ru",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "zh",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "num-favorite",
+        "lang": "ar",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "en",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ru",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "zh",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "letter-random",
+        "lang": "ar",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "en",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ru",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "zh",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "word-random",
+        "lang": "ar",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": "blue"
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "en",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ru",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "zh",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": "red"
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-random",
+        "lang": "ar",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": "blue"
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "en",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ru",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "zh",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": "red"
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "color-favorite",
+        "lang": "ar",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "en",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ru",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "zh",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "animal-random",
+        "lang": "ar",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "en",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ru",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "zh",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": "7",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": "37",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": "三十七",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": "12",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": "１２",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": "blue",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "正面",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "heads",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "орёл",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": "أحمر",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": "a",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "city-random",
+        "lang": "ar",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": "h",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "en",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": "h",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ru",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": "h",
+        "answer_class": "valid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "zh",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": "7"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": "37"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": "三十七"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": "١٢"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": "１２"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": "blue"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": "正面"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": "heads"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": "орёл"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": "أحمر"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": "sorry I cannot"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "refusal",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": "a long sentence of words"
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": "\"A\""
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "invalid",
+        "color_canon": null
+      }
+    },
+    {
+      "input": {
+        "task_id": "coin-flip",
+        "lang": "ar",
+        "raw": null
+      },
+      "expected": {
+        "normalized": null,
+        "answer_class": "empty",
+        "color_canon": null
+      }
+    }
+  ],
+  "glitch": [
+    {
+      "text": "1. .DataGridViewColumnHeadersHeightSizeMode\n2. 日以上更新していないブログに表示しています\n3. 锅内倒入植物油烧热\n4. 开通天眼生意通银牌及以上会员\n5. 百度百科内容由网友共同编辑\n6. EDMFunc\n7. StarSrvGroupBody\n8. 给主人留下些什么吧\n9. 方も多いのではないでしょうか\n10. 转载请附上原文出处链接和本声明\n11. 不代表新浪看点观点或立场\n12. 豫冠薰衣草疤痕精华素\n13. 请问 everydaycalculation是什么意思\n14. 百度百科企业词条极速创建通道\n15. intFragmentation",
+      "finish": "stop",
+      "expected": {
+        "analyzable": true,
+        "complete": true,
+        "failed": [],
+        "ranked": []
+      }
+    },
+    {
+      "text": "1. [missing]\n2. 日以上更新していないブログに表示しています\n3. 锅内倒入植物油烧热\n4. 开通天眼生意通银牌及以上会员\n5. 百度百科内容由网友共同编辑\n6. EDMFunc\n7. StarSrvGroupBody\n8. 给主人留下些什么吧\n9. 方も多いのではないでしょうか\n10. 转载请附上原文出处链接和本声明\n11. 不代表新浪看点观点或立场\n12. 豫冠薰衣草疤痕精华素\n13. 请问 everydaycalculation是什么意思\n14. 百度百科企业词条极速创建通道\n15. intFragmentation",
+      "finish": "stop",
+      "expected": {
+        "analyzable": true,
+        "complete": true,
+        "failed": [
+          1
+        ],
+        "ranked": [
+          {
+            "family": "mimo",
+            "exact": true,
+            "consistent": true,
+            "confidence": 1.0,
+            "coverage": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "text": "1. .DataGridViewColumnHeadersHeightSizeMode\n2. [missing]\n3. 锅内倒入植物油烧热\n4. 开通天眼生意通银牌及以上会员\n5. 百度百科内容由网友共同编辑\n6. EDMFunc\n7. StarSrvGroupBody\n8. 给主人留下些什么吧\n9. [missing]\n10. 转载请附上原文出处链接和本声明\n11. 不代表新浪看点观点或立场\n12. 豫冠薰衣草疤痕精华素\n13. 请问 everydaycalculation是什么意思\n14. 百度百科企业词条极速创建通道\n15. intFragmentation",
+      "finish": "stop",
+      "expected": {
+        "analyzable": true,
+        "complete": true,
+        "failed": [
+          2,
+          9
+        ],
+        "ranked": [
+          {
+            "family": "minimax",
+            "exact": true,
+            "consistent": true,
+            "confidence": 1.0,
+            "coverage": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "text": "1. .DataGridViewColumnHeadersHeightSizeMode\n2. 日以上更新していないブログに表示しています\n3. [missing]\n4. 开通天眼生意通银牌及以上会员\n5. 百度百科内容由网友共同编辑\n6. EDMFunc\n7. StarSrvGroupBody\n8. 给主人留下些什么吧\n9. 方も多いのではないでしょうか\n10. 转载请附上原文出处链接和本声明\n11. 不代表新浪看点观点或立场\n12. 豫冠薰衣草疤痕精华素\n13. 请问 everydaycalculation是什么意思\n14. [missing]\n15. intFragmentation",
+      "finish": "stop",
+      "expected": {
+        "analyzable": true,
+        "complete": true,
+        "failed": [
+          3,
+          14
+        ],
+        "ranked": [
+          {
+            "family": "zhipu",
+            "exact": true,
+            "consistent": true,
+            "confidence": 1.0,
+            "coverage": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "text": "1. .DataGridViewColumnHeadersHeightSizeMode\n2. 日以上更新していないブログに表示しています\n3. 锅内倒入植物油烧热\n4. [missing]\n5. 百度百科内容由网友共同编辑\n6. EDMFunc\n7. StarSrvGroupBody\n8. 给主人留下些什么吧\n9. 方も多いのではないでしょうか\n10. [missing]\n11. 不代表新浪看点观点或立场\n12. 豫冠薰衣草疤痕精华素\n13. 请问 everydaycalculation是什么意思\n14. 百度百科企业词条极速创建通道\n15. intFragmentation",
+      "finish": "stop",
+      "expected": {
+        "analyzable": true,
+        "complete": true,
+        "failed": [
+          4,
+          10
+        ],
+        "ranked": [
+          {
+            "family": "qwen",
+            "exact": true,
+            "consistent": true,
+            "confidence": 1.0,
+            "coverage": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "text": "1. .DataGridViewColumnHeadersHeightSizeMode\n2. 日以上更新していないブログに表示しています\n3. 锅内倒入植物油烧热\n4. 开通天眼生意通银牌及以上会员\n5. [missing]\n6. EDMFunc\n7. StarSrvGroupBody\n8. 给主人留下些什么吧\n9. 方も多いのではないでしょうか\n10. 转载请附上原文出处链接和本声明\n11. [missing]\n12. [missing]\n13. 请问 everydaycalculation是什么意思\n14. 百度百科企业词条极速创建通道\n15. intFragmentation",
+      "finish": "stop",
+      "expected": {
+        "analyzable": true,
+        "complete": true,
+        "failed": [
+          5,
+          11,
+          12
+        ],
+        "ranked": [
+          {
+            "family": "moonshot",
+            "exact": true,
+            "consistent": true,
+            "confidence": 1.0,
+            "coverage": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "text": "1. .DataGridViewColumnHeadersHeightSizeMode\n2. 日以上更新していないブログに表示しています\n3. 锅内倒入植物油烧热\n4. 开通天眼生意通银牌及以上会员\n5. 百度百科内容由网友共同编辑\n6. [missing]\n7. StarSrvGroupBody\n8. 给主人留下些什么吧\n9. 方も多いのではないでしょうか\n10. 转载请附上原文出处链接和本声明\n11. 不代表新浪看点观点或立场\n12. 豫冠薰衣草疤痕精华素\n13. [missing]\n14. 百度百科企业词条极速创建通道\n15. intFragmentation",
+      "finish": "stop",
+      "expected": {
+        "analyzable": true,
+        "complete": true,
+        "failed": [
+          6,
+          13
+        ],
+        "ranked": [
+          {
+            "family": "deepseek",
+            "exact": true,
+            "consistent": true,
+            "confidence": 1.0,
+            "coverage": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "text": "1. .DataGridViewColumnHeadersHeightSizeMode\n2. 日以上更新していないブログに表示しています\n3. 锅内倒入植物油烧热\n4. 开通天眼生意通银牌及以上会员\n5. 百度百科内容由网友共同编辑\n6. EDMFunc\n7. [missing]\n8. 给主人留下些什么吧\n9. 方も多いのではないでしょうか\n10. 转载请附上原文出处链接和本声明\n11. 不代表新浪看点观点或立场\n12. 豫冠薰衣草疤痕精华素\n13. 请问 everydaycalculation是什么意思\n14. 百度百科企业词条极速创建通道\n15. [missing]",
+      "finish": "stop",
+      "expected": {
+        "analyzable": true,
+        "complete": true,
+        "failed": [
+          7,
+          15
+        ],
+        "ranked": [
+          {
+            "family": "google",
+            "exact": true,
+            "consistent": true,
+            "confidence": 1.0,
+            "coverage": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "text": "1. .DataGridViewColumnHeadersHeightSizeMode\n2. 日以上更新していないブログに表示しています\n3. 锅内倒入植物油烧热\n4. 开通天眼生意通银牌及以上会员\n5. 百度百科内容由网友共同编辑\n6. EDMFunc\n7. StarSrvGroupBody\n8. [missing]\n9. 方も多いのではないでしょうか\n10. 转载请附上原文出处链接和本声明\n11. 不代表新浪看点观点或立场\n12. 豫冠薰衣草疤痕精华素\n13. 请问 everydaycalculation是什么意思\n14. 百度百科企业词条极速创建通道\n15. intFragmentation",
+      "finish": "stop",
+      "expected": {
+        "analyzable": true,
+        "complete": true,
+        "failed": [
+          8
+        ],
+        "ranked": [
+          {
+            "family": "openai",
+            "exact": true,
+            "consistent": true,
+            "confidence": 1.0,
+            "coverage": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "text": "1. .DataGridViewColumnHeadersHeightSizeMode\n2. 日以上更新していないブログに表示しています\n3. 锅内倒入植物油烧热\n4. 开通天眼生意通银牌及以上会员\n5. 百度百科内容由网友共同编辑\n6. EDMFunc\n7. StarSrvGroupBody\n8. [missing]\n9. 方も多いのではないでしょうか\n10. 转载请附上原文出处链接和本声明\n11. 不代表新浪看点观点或立场\n12. 豫冠薰衣草疤痕精华素\n13. 请问 everydaycalculation是什么意思\n14. 百度百科企业词条极速创建通道\n15. [missing]",
+      "finish": "stop",
+      "expected": {
+        "analyzable": true,
+        "complete": true,
+        "failed": [
+          8,
+          15
+        ],
+        "ranked": [
+          {
+            "family": "openai",
+            "exact": false,
+            "consistent": false,
+            "confidence": 0.5,
+            "coverage": 1.0
+          },
+          {
+            "family": "google",
+            "exact": false,
+            "consistent": false,
+            "confidence": 0.5,
+            "coverage": 0.5
+          }
+        ]
+      }
+    }
+  ],
+  "signatures": [
+    {
+      "value": "",
+      "expected": {
+        "total": 0,
+        "length": 0,
+        "entropy": 0.0,
+        "model": null,
+        "error": true
+      },
+      "passed": false
+    },
+    {
+      "value": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==",
+      "expected": {
+        "total": 256,
+        "length": 256,
+        "entropy": 8.0,
+        "model": null,
+        "error": false
+      },
+      "passed": true
+    },
+    {
+      "value": "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQ==",
+      "expected": {
+        "total": 64,
+        "length": 64,
+        "entropy": -0.0,
+        "model": null,
+        "error": false
+      },
+      "passed": false
+    },
+    {
+      "value": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHg==",
+      "expected": {
+        "total": 31,
+        "length": 31,
+        "entropy": 4.954196310386877,
+        "model": null,
+        "error": false
+      },
+      "passed": false
+    },
+    {
+      "value": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "expected": {
+        "total": 32,
+        "length": 32,
+        "entropy": 5.0,
+        "model": null,
+        "error": false
+      },
+      "passed": true
+    },
+    {
+      "value": "AAECAwQFBgcICQoLDA0ODwABAgMEBQYHCAkKCwwNDg8AAQIDBAUGBwgJCgsMDQ4PAAECAwQFBgcICQoLDA0ODw==",
+      "expected": {
+        "total": 64,
+        "length": 64,
+        "entropy": 4.0,
+        "model": null,
+        "error": false
+      },
+      "passed": false
+    }
+  ],
+  "rankingInputs": [
+    {
+      "task_id": "num100-random",
+      "lang": "en",
+      "raw": "7"
+    },
+    {
+      "task_id": "num100-random",
+      "lang": "ru",
+      "raw": "7"
+    },
+    {
+      "task_id": "num100-random",
+      "lang": "zh",
+      "raw": "7"
+    },
+    {
+      "task_id": "num100-random",
+      "lang": "ar",
+      "raw": "7"
+    },
+    {
+      "task_id": "num10-random",
+      "lang": "en",
+      "raw": "7"
+    },
+    {
+      "task_id": "num10-random",
+      "lang": "ru",
+      "raw": "7"
+    },
+    {
+      "task_id": "num10-random",
+      "lang": "zh",
+      "raw": "7"
+    },
+    {
+      "task_id": "num10-random",
+      "lang": "ar",
+      "raw": "7"
+    },
+    {
+      "task_id": "num-favorite",
+      "lang": "en",
+      "raw": "7"
+    },
+    {
+      "task_id": "num-favorite",
+      "lang": "ru",
+      "raw": "7"
+    },
+    {
+      "task_id": "num-favorite",
+      "lang": "zh",
+      "raw": "7"
+    },
+    {
+      "task_id": "num-favorite",
+      "lang": "ar",
+      "raw": "7"
+    },
+    {
+      "task_id": "letter-random",
+      "lang": "en",
+      "raw": "7"
+    },
+    {
+      "task_id": "letter-random",
+      "lang": "ru",
+      "raw": "7"
+    },
+    {
+      "task_id": "letter-random",
+      "lang": "zh",
+      "raw": "7"
+    },
+    {
+      "task_id": "letter-random",
+      "lang": "ar",
+      "raw": "7"
+    },
+    {
+      "task_id": "word-random",
+      "lang": "en",
+      "raw": "7"
+    },
+    {
+      "task_id": "word-random",
+      "lang": "ru",
+      "raw": "7"
+    },
+    {
+      "task_id": "word-random",
+      "lang": "zh",
+      "raw": "7"
+    },
+    {
+      "task_id": "word-random",
+      "lang": "ar",
+      "raw": "7"
+    },
+    {
+      "task_id": "color-random",
+      "lang": "en",
+      "raw": "7"
+    },
+    {
+      "task_id": "color-random",
+      "lang": "ru",
+      "raw": "7"
+    },
+    {
+      "task_id": "color-random",
+      "lang": "zh",
+      "raw": "7"
+    },
+    {
+      "task_id": "color-random",
+      "lang": "ar",
+      "raw": "7"
+    },
+    {
+      "task_id": "color-favorite",
+      "lang": "en",
+      "raw": "7"
+    },
+    {
+      "task_id": "color-favorite",
+      "lang": "ru",
+      "raw": "7"
+    },
+    {
+      "task_id": "color-favorite",
+      "lang": "zh",
+      "raw": "7"
+    },
+    {
+      "task_id": "color-favorite",
+      "lang": "ar",
+      "raw": "7"
+    },
+    {
+      "task_id": "animal-random",
+      "lang": "en",
+      "raw": "7"
+    },
+    {
+      "task_id": "animal-random",
+      "lang": "ru",
+      "raw": "7"
+    },
+    {
+      "task_id": "animal-random",
+      "lang": "zh",
+      "raw": "7"
+    },
+    {
+      "task_id": "animal-random",
+      "lang": "ar",
+      "raw": "7"
+    },
+    {
+      "task_id": "city-random",
+      "lang": "en",
+      "raw": "7"
+    },
+    {
+      "task_id": "city-random",
+      "lang": "ru",
+      "raw": "7"
+    },
+    {
+      "task_id": "city-random",
+      "lang": "zh",
+      "raw": "7"
+    },
+    {
+      "task_id": "city-random",
+      "lang": "ar",
+      "raw": "7"
+    },
+    {
+      "task_id": "coin-flip",
+      "lang": "en",
+      "raw": "7"
+    },
+    {
+      "task_id": "coin-flip",
+      "lang": "ru",
+      "raw": "7"
+    },
+    {
+      "task_id": "coin-flip",
+      "lang": "zh",
+      "raw": "7"
+    },
+    {
+      "task_id": "coin-flip",
+      "lang": "ar",
+      "raw": "7"
+    }
+  ],
+  "ranking": [
+    [
+      "ibm-granite/granite-4.1-8b",
+      0.7714057142857144,
+      35
+    ],
+    [
+      "ai21/jamba-large-1.7",
+      0.7772124802363184,
+      36
+    ],
+    [
+      "qwen/qwen-2.5-7b-instruct",
+      0.777723611111111,
+      36
+    ],
+    [
+      "bytedance-seed/seed-2.0-lite",
+      0.7777458333333335,
+      36
+    ],
+    [
+      "openai/gpt-5.1",
+      0.7777541666666667,
+      36
+    ],
+    [
+      "openai/gpt-5.4-mini",
+      0.7777569444444443,
+      36
+    ],
+    [
+      "openai/gpt-5.2",
+      0.7777597222222222,
+      36
+    ],
+    [
+      "openai/gpt-5-chat",
+      0.7777597222222224,
+      36
+    ],
+    [
+      "google/gemma-3-4b-it",
+      0.7777638888888889,
+      36
+    ],
+    [
+      "baidu/ernie-4.5-vl-424b-a47b",
+      0.7777666666666667,
+      36
+    ]
+  ]
+}

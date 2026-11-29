@@ -51,7 +51,7 @@ function originFromConfig(raw: string | undefined, testing: boolean): string {
 function allowed(surface: Surface, method: string, path: string): boolean {
   if (surface === 'rank') return method === 'GET' && RANK_GET.has(path);
   if (method === 'GET') return ADMIN_GET.has(path);
-  if (method === 'POST') return path === '/api/admin/login' || path === '/api/admin/logout' || REVIEW_PATH.test(path);
+  if (method === 'POST') return path === '/api/admin/login' || path === '/api/admin/logout' || path === '/api/admin/password' || REVIEW_PATH.test(path);
   return method === 'PUT' && path === '/api/admin/config';
 }
 

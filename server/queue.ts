@@ -1,19 +1,19 @@
-import { sampleSignature, type SignatureContext } from './signature-check';
+import { sampleAigSignature, type SignatureContext } from './aig/signature';
 import { AppError } from './security';
-import { evaluateFull } from './full-check';
 import { enginePackage } from './engine-plan';
-import { loadEngineReferences } from './engine-identity';
-import { evaluateBazaar } from './bazaar-check';
+import { evaluateAudit, evaluateGsm, sampleModels } from './aig/audit';
 import { sampleLm } from './lm-provider';
 import { newJob, pendingSamples, scoreJob, restoreJobMode, type JobInput, type StoredJob } from './jobs';
 
 import type { ProbeResult } from '../shared/types';
 import { automaticReviewStatements } from './leaderboard';
+import { nextSampleBatch,runSampleWindow } from './sampling-plan';
 
 interface QueueEnv {DB:D1Database}
 interface JobRow {id:string; data:string; owner_id:string; lock_token:string|null}
 
-// One named Durable Object orders all users' jobs. Each alarm runs one serial step or a quick concurrent batch.
+// One named Durable Object orders all users' jobs. Each alarm admits a bounded
+// window of continuously refilled work (quick: 3, advanced/full: 5, serial: 1).
 // Only the live queue holds credentials. Interrupted work is settled without replay.
 export class ProbeQueue {
   private readonly keys = new Map<string,string>();
@@ -86,6 +86,7 @@ export class ProbeQueue {
       this.active={job,controller};
       if(await this.ctx.storage.get('stop:'+job.id))controller.abort();
       else if(!key||row.lock_token)job.queueError='队列服务中断，请重新提交检测。';
+      else if(job.mode!=='quick'&&job.packageId!==enginePackage)job.queueError='历史测试计划已停止执行，请新建检测。';
       else {
         job.status='running';job.queueState='running';
         await db.prepare('UPDATE runs SET status=?,data=?,lock_token=?,lock_at=? WHERE id=?')
@@ -98,9 +99,7 @@ export class ProbeQueue {
     try {
       if(!controller.signal.aborted&&!job.queueError) {
         await this.sampleBatch(job,key!,lock,controller.signal);
-        const references=job.packageId===enginePackage&&job.completed===job.total&&job.results.some(r=>r.status!=='error')&&!controller.signal.aborted
-          ? await loadEngineReferences():undefined;
-        scoreJob(job,references);
+        scoreJob(job);
         if(job.completed===job.total&&job.results.every(result=>result.status==='error'))
           job.queueError=job.results[0].error||'上游请求失败。';
       }
@@ -130,12 +129,13 @@ export class ProbeQueue {
 
   private async sampleBatch(job: StoredJob, key: string, lock: string, signal: AbortSignal) {
     const sampling = job.sampling ??= pendingSamples(job.probes);
-    for (const [index,result] of job.results.entries()) {
-      sampling[index].state = result.skipped ? 'skipped' : result.status === 'error' ? 'error' : 'done';
+    const settled = new Map(job.results.map(result => [result.probeId, result]));
+    const slots = job.probes.map(probe => settled.get(probe.id));
+    for (const [index,result] of slots.entries()) {
+      if (result) sampling[index].state = result.skipped ? 'skipped' : result.status === 'error' ? 'error' : 'done';
     }
-    const first = job.results.length;
-    const batch = job.probes.slice(first, job.mode === 'quick' && job.parallel !== false ? undefined : first + 1);
-    const slots: (ProbeResult | undefined)[] = [...job.results];
+    const batch = nextSampleBatch(job);
+    if (!batch.length && job.completed < job.total) throw new AppError('测试依赖未完成，无法继续检测。');
     let lastWrite = 0;
     let trailing: ReturnType<typeof setTimeout> | undefined;
     let writes = Promise.resolve();
@@ -159,8 +159,9 @@ export class ProbeQueue {
       // A failed checkpoint is handled after all paid calls settle.
       void writes.catch(() => {});
     };
-    await Promise.all(batch.map(async (probe, offset) => {
-      const item = sampling[first + offset];
+    await runSampleWindow(job,async index => {
+      const probe = job.probes[index];
+      const item = sampling[index];
       let result: ProbeResult;
       try {
         const events = {
@@ -179,12 +180,13 @@ export class ProbeQueue {
             checkpoint(changed);
           },
         };
-        if(probe.stage==='signature'||probe.parameters?.signaturePhase==='collect'&&job.protocol==='anthropic'){
+        if(probe.id.startsWith('aig-signature:')){
           const context=this.signatures.get(job.id)??{};this.signatures.set(job.id,context);
-          result=await sampleSignature(job,key,probe,context,events,signal);
-        }else result=await sampleLm(job,key,probe,events,signal);
-        await evaluateFull(probe,result);
-        evaluateBazaar(probe,result,job.results);
+          result=await sampleAigSignature(job,key,probe,context,events,signal);
+        }else if(probe.benchmarkId==='models')result=await sampleModels(job,key,probe,events,signal);
+        else result=await sampleLm(job,key,probe,events,signal);
+        evaluateAudit(probe,result,job.model);
+        evaluateGsm(probe,result);
       } catch (error) {
         if(signal.aborted){item.state='stopped';return;}
         result = {probeId:probe.id, cellId:probe.cellId, name:probe.name, category:probe.category,
@@ -197,13 +199,13 @@ export class ProbeQueue {
         result.error = '原始回答超过本次报告大小上限。';
       }
       // Preserve successful evidence immediately, in challenge order even when #3 finishes first.
-      slots[first + offset] = result;
+      slots[index] = result;
       job.results = slots.filter((value): value is ProbeResult => value !== undefined);
       item.state = result.skipped ? 'skipped' : result.status === 'error' ? 'error' : 'done';
       item.lastError = result.error;
       job.completed = job.results.length;
       checkpoint(true);
-    }));
+    },signal);
     clearTimeout(trailing);
     await writes;
   }

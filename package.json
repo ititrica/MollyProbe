@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "dev:api": "wrangler dev --port 8787 --persist-to .wrangler/state",
-    "build": "vite build && node scripts/build-worker.mjs",
+    "build": "npm run licenses:build && vite build && node scripts/build-worker.mjs",
+    "licenses:build": "node scripts/license-bundle.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:migrate": "wrangler d1 migrations apply DB --local --persist-to .wrangler/state",

@@ -6,8 +6,7 @@ import type { Probe, Run, SampleProgress } from '../shared/types';
 import { bankId, lmPlan, lmScore, lmVersion, pinnedLmVersion } from './lm-bank';
 import { referenceFor } from '../shared/lm-identity';
 import { enginePlan, engineVersion, enginePackage } from './engine-plan';
-import { engineIdentity, type EngineReferences } from './engine-identity';
-import { summarizeBazaar } from './bazaar-check';
+import { scoreAig } from './aig/score';
 import { summarize } from './probes';
 import { assessDetection } from '../shared/assessment';
 
@@ -26,28 +25,23 @@ export function newJob(input: JobInput): StoredJob {
   return { id:input.id, mode:input.mode, model:input.model, baseUrl:input.baseUrl,
     providerName:input.providerName || new URL(input.baseUrl).hostname, protocol:'auto', queueState:'queued',
     status:'ready', reviewStatus:'private', reviewNote:'', createdAt:timestamp, updatedAt:timestamp, completedAt:null,
-    baselineId:null, baselineName:quick?'LM Fingerprint Detector':'LLMprobe-engine', packageId:quick?bankId:enginePackage, tier:quick?'high':undefined, claimedModel:quick?referenceFor(input.model):input.model,
+    baselineId:null, baselineName:quick?'LM Fingerprint Detector':'AI-Infra-Guard + GSM8K', packageId:quick?bankId:enginePackage, tier:'high', claimedModel:quick?referenceFor(input.model):input.model,
     suite:input.mode === 'quick' ? 'quick' : 'standard', suiteVersion:quick?lmVersion('high'):engineVersion+'-'+input.mode,
-    parallel: input.mode === 'quick' && (input.parallel ?? true), sampling:pendingSamples(probes),
+    parallel: input.parallel ?? true, sampling:pendingSamples(probes),
     completed:0, total:probes.length, probes, results:[], locked:false, ...summarize([],probes.length,input.model) };
 }
-export function scoreJob(job: StoredJob, references?: EngineReferences) {
+export function scoreJob(job: StoredJob) {
   const engine=job.packageId===enginePackage;
-  const fingerprint = engine ? engineIdentity(job,references) : lmScore({...job, suiteVersion:lmVersion('high'), probes:job.probes.slice(0,3), results:job.results.slice(0,3)});
+  const fingerprint = engine ? scoreAig(job) : lmScore({...job, suiteVersion:lmVersion('high'), probes:job.probes.slice(0,3), results:job.results.slice(0,3)});
   Object.assign(job, summarize(job.results,job.total,job.model,fingerprint));
   job.claimedModel = fingerprint.claimed_model ?? undefined;
   job.fingerprint = fingerprint;
   job.evidence = fingerprint.reasons.join(' ');
-  if (job.mode !== 'quick') {
+  if (!engine && job.mode !== 'quick') {
     const graded = job.results.filter(r => r.status === 'passed' || r.status === 'failed');
     job.quality = {passed:graded.filter(r => r.passed).length, total:graded.length};
     if (graded.length && graded.length === job.probes.filter(p => p.checker === 'quality').length)
       job.capabilityScore = Math.round(100 * job.quality.passed / graded.length);
-  }
-  if (engine || job.mode === 'full') {
-    job.benchmark = summarizeBazaar(job);
-    if(engine)job.benchmark.version=engineVersion;
-    job.capabilityScore = job.benchmark.ungraded ? null : job.benchmark.low;
   }
   if(engine) {
     job.assessment=assessDetection(job);

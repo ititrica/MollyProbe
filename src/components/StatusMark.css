@@ -4,9 +4,9 @@
 .status-mark .status-track { opacity: .3; }
 .status-mark[data-status="done"] .status-track, .status-mark[data-status="failed"] .status-track { opacity: .8; }
 .status-mark[data-status="skipped"] { opacity: .55; }
-.status-progress { transition: stroke-dasharray 220ms ease; }
-.status-spinning { transform-origin: center; animation: status-orbit 1s linear infinite; }
+.status-progress { transform-box: view-box; transform-origin: 10px 10px; transform: rotate(-90deg); transition: stroke-dasharray 220ms ease; }
+.status-spinning { animation: status-orbit 1s linear infinite; }
 .status-result { animation: status-appear 180ms ease-out; }
-@keyframes status-orbit { to { transform: rotate(270deg); } }
+@keyframes status-orbit { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
 @keyframes status-appear { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .status-mark * { animation: none; transition: none; } }

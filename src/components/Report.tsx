@@ -39,6 +39,8 @@ export default function Report({
   const ranked = run.reviewStatus === "approved" && !!run.assessment && run.mode !== "quick";
   const isLm = run.packageId === "ikaleio/lm-detector";
   const isEngine = run.packageId === "Bazaarlinkorg/LLMprobe-engine";
+  const isAig = run.packageId === "Tencent/AI-Infra-Guard/api_checker";
+  const usesArrays = isLm || isAig;
   const candidates = Object.entries(fingerprint?.matches || {}).sort(
     (a, b) => b[1] - a[1],
   );
@@ -55,7 +57,7 @@ export default function Report({
         ...run,
         demo,
         notice:
-          isEngine ? "LLMprobe-engine · AGPL-3.0. Reference-relative evidence, not identity probability." : isLm ? t("LM Fingerprint Detector · MIT。置信度仅用于参考库内比较。") : t("历史 meow 指纹，PolyForm Noncommercial 1.0.0。"),
+          isAig ? "Tencent AI-Infra-Guard · Apache-2.0; PAMELA · CC BY 4.0; GSM8K / lm-detector · MIT. Sampling and aggregate policy adapted by MollyProbe." : isEngine ? "LLMprobe-engine · AGPL-3.0. Reference-relative evidence, not identity probability." : isLm ? t("LM Fingerprint Detector · MIT。置信度仅用于参考库内比较。") : t("历史 meow 指纹，PolyForm Noncommercial 1.0.0。"),
       },
       `MollyProbe-${run.id}.json`,
     );
@@ -134,8 +136,18 @@ export default function Report({
           </div>
         </div>
 
-        {run.mode && run.mode !== "quick" && <div className="flex items-baseline justify-between rounded-xl border border-border px-5 py-3">
+        {!isAig && run.mode && run.mode !== "quick" && <div className="flex items-baseline justify-between rounded-xl border border-border px-5 py-3">
           <span className="text-sm">{t("能力与格式检查")}</span><strong>{run.quality?.passed ?? 0} / {run.quality?.total ?? 0}{t("项通过")}</strong>
+        </div>}
+        {run.aig && <div className="rounded-xl border border-border px-5 py-3 text-sm space-y-3">
+          <div className="flex items-baseline justify-between gap-3"><span>GSM8K · 20</span><strong>{run.aig.intelligence.passed} / {run.aig.intelligence.total}</strong></div>
+          <p className="text-xs text-muted-foreground">{t("数学推理正确率不等于完整智力评估或官方模型降智证明。")}</p>
+          <details><summary>{t("多语言指纹候选")}</summary><div className="mt-3 space-y-2">
+            {run.aig.pamela.ranked.slice(0,5).map(row=><div key={row.model} className="flex justify-between gap-4"><span className="break-all">{row.model}</span><span className="shrink-0 tabular-nums" title={t("平均分布散度")}>{row.divergence.toFixed(4)}</span></div>)}
+          </div></details>
+          {([...run.aig.audit.checks,...run.aig.signature.checks].length>0)&&<details><summary>{t("中转审计")}</summary><div className="mt-3 space-y-3">
+            {[...run.aig.audit.checks,...run.aig.signature.checks].map((check,i)=><div key={i} className="flex items-start justify-between gap-4"><div><span>{check.name}</span><p className="text-xs text-muted-foreground mt-1">{check.detail}</p></div><Badge variant={check.passed===null?'secondary':check.passed?'success':'destructive'}>{t(check.passed===null?'数据不足':check.passed?'通过':'未通过')}</Badge></div>)}
+          </div></details>}
         </div>}
         {run.identity && <div className="rounded-xl border border-border px-5 py-3 text-sm space-y-2">
           <div className="flex justify-between gap-3"><span>LLMprobe-engine</span><span>{run.identity.family ?? "—"}</span></div>
@@ -150,18 +162,18 @@ export default function Report({
         </div>}
         <Alert variant="plain" tone={verdictTone}>
           <Alert.Icon />
-          <Alert.Title>{assessment ? t("模型一致性") + " · " : ""}{(isLm || isEngine) && fingerprint?.model ? (verdict === "insufficient" ? t("首位候选") : t(verdictNames[verdict])) + " · " + lmClassName(fingerprint.model) : t(verdictNames[verdict])}</Alert.Title>
+          <Alert.Title>{assessment ? t("模型一致性") + " · " : ""}{(isLm || isEngine || isAig) && fingerprint?.model ? (verdict === "insufficient" ? t("首位候选") : t(verdictNames[verdict])) + " · " + lmClassName(fingerprint.model) : t(verdictNames[verdict])}</Alert.Title>
           <Alert.Description>{run.evidence}</Alert.Description>
         </Alert>
 
-        {isLm && !candidates.length && !!fingerprint?.ranking?.length && (
+        {usesArrays && !candidates.length && !!fingerprint?.ranking?.length && (
           <p className="text-sm text-muted-foreground">{t("候选排序：")}{fingerprint.ranking.slice(0, 5).map(lmClassName).join(" · ")}</p>
         )}
         {candidates.length > 0 && (
           <div className="space-y-3.5 border-t border-border pt-6">
             <h3 className="text-sm font-semibold text-foreground">{t("候选匹配度")}</h3>
             <div className="space-y-2.5">
-              {(isLm && !allCandidates ? candidates.slice(0, 5) : candidates).map(([name, value]) => {
+              {(usesArrays && !allCandidates ? candidates.slice(0, 5) : candidates).map(([name, value]) => {
                 const isClaimed = name === run.claimedModel;
                 const pct = Math.min(100, Math.max(0, value * 100));
                 return (
@@ -174,7 +186,7 @@ export default function Report({
                     }`}
                   >
                     <span className="truncate font-medium">
-                      {name === "other_known_external" ? t("其他已知候选") : isLm ? lmClassName(name) : name}
+                      {name === "other_known_external" ? t("其他已知候选") : usesArrays ? lmClassName(name) : name}
                       {isClaimed ? t("（所选）") : ""}
                     </span>
                     <div className="h-2 overflow-hidden rounded-full bg-foreground/[0.08]">
@@ -192,13 +204,13 @@ export default function Report({
                 );
               })}
             </div>
-            {isLm && candidates.length > 5 && (
+            {usesArrays && candidates.length > 5 && (
               <Button type="button" size="sm" variant="ghost" aria-expanded={allCandidates} onClick={() => setAllCandidates(!allCandidates)}>
                 {allCandidates ? t("收起候选") : t("查看全部 {0} 个候选", {0:candidates.length})}
               </Button>
             )}
             <p className="text-xs text-muted-foreground">
-              {isLm ? t("置信度仅在参考库收录的候选之间比较。") : t("匹配度不是身份概率，各候选分数不要求合计为 100。")}
+              {usesArrays ? t("置信度仅在参考库收录的候选之间比较。") : t("匹配度不是身份概率，各候选分数不要求合计为 100。")}
             </p>
           </div>
         )}
@@ -245,7 +257,7 @@ export default function Report({
                       {index + 1}. {result.name}
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">
-                      {result.status === "passed" ? t("通过") : result.status === "failed" ? t("未通过") : observed
+                      {result.skipped ? t("不适用") : result.status === "passed" ? t("通过") : result.status === "failed" ? t("未通过") : observed
                         ? t("已采集")
                         : result.status === "error"
                           ? t("请求失败")

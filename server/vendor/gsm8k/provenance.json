@@ -1,0 +1,10 @@
+{
+  "repository": "openai/grade-school-math",
+  "commit": "3101c7d5072418e28b9008a6636bde82a006892c",
+  "path": "grade_school_math/data/test.jsonl",
+  "sourceSha256": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+  "selection": "first 20 test rows, indices 0-19; question and answer unchanged",
+  "license": "MIT",
+  "selectedSha256": "24a7f5eb95fa84d784d89d7edf1413547becd1775c7bc8979687e44dc1dbc301",
+  "licenseSha256": "86bbb73e855821d7c401912fd4bf82e34313e6e3b6fd6f909f2b6cc9e209a53b"
+}

@@ -1,10 +1,10 @@
 import { recognitionResult, type HistoryResult } from './jobs';
 import type { Run } from './types';
 
-export const assessmentVersion = 'dual-core-v1';
+export const assessmentVersion = 'dual-core-aig-gsm8k-v1';
 export type IntelligenceResult = 'pass' | 'fail' | 'insufficient';
 export interface DetectionAssessment {
-  version: typeof assessmentVersion;
+  version: typeof assessmentVersion | 'dual-core-v1';
   identity: HistoryResult;
   intelligence: IntelligenceResult;
   intelligenceScore: number | null;
@@ -20,14 +20,14 @@ export function combineCoreResults(identity:HistoryResult,intelligence:Intellige
   return identity==='match'?'match':'suspected';
 }
 
-export function assessDetection(run:Pick<Run,'fingerprint'|'identity'>):DetectionAssessment {
+export function assessDetection(run:Pick<Run,'fingerprint'|'aig'>):DetectionAssessment {
   const fp=run.fingerprint;
-  const identity=recognitionResult(fp?.verdict,fp?.model,fp?.valid_samples);
-  const d=run.identity?.degradation;
-  const complete=!!d&&d.status!=='insufficient'&&d.total===10&&Number.isInteger(d.passed)&&d.passed>=0&&d.passed<=d.total;
+  const identity=run.aig?.identityStatus??recognitionResult(fp?.verdict,fp?.model,fp?.valid_samples);
+  const d=run.aig?.intelligence;
+  const complete=!!d&&d.status!=='insufficient'&&d.total===20&&d.graded===20&&Number.isInteger(d.passed)&&d.passed>=0&&d.passed<=d.total;
   const intelligenceScore=complete?100*d.passed/d.total:null;
-  // Preserve the public Canary benchmark's 80% threshold. This is a benchmark
-  // result, not proof of degradation against an unmeasured official endpoint.
+  // MollyProbe's 80% gate on a fixed 20-question GSM8K subset; neither an
+  // upstream Tencent threshold nor a claim of degradation against an official API.
   const intelligence:IntelligenceResult=intelligenceScore===null?'insufficient':intelligenceScore>=80?'pass':'fail';
   return {version:assessmentVersion,identity,intelligence,intelligenceScore,overall:combineCoreResults(identity,intelligence)};
 }

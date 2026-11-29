@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { getCookie, setCookie } from 'hono/cookie';
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
 import type { AdminOverview, Probe, ProbeResult, Run, RunProgress, Session, SiteConfig } from '../shared/types';
 import { digest, summarize } from './probes';
@@ -11,7 +11,7 @@ export { StatusCollector } from './status/collector';
 import { publicHistory, restoreJobMode } from './jobs';
 import { engineCounts, engineVersion } from './engine-plan';
 import { automaticReviewStatements, leaderboard, rankingOutcome, refreshReview } from './leaderboard';
-import { extraChecks } from './full-check';
+import { changeAdminPasswordStatements, createAdminCredential, readAdminCredential, verifyAdminPassword } from './admin-auth';
 import { applicationConfig, assertSurfaceOrigin, isApiRouteAllowed, resolveSurfaceContext, type SurfaceEnv, type SurfaceContext } from './surfaces';
 
 export interface Env extends SurfaceEnv { DB: D1Database; JOB_QUEUE: DurableObjectNamespace; STATUS_COLLECTOR: DurableObjectNamespace; ADMIN_PASSWORD?: string; APP_ENV?: string; TRUST_SITES_IDENTITY?: string; }
@@ -23,7 +23,7 @@ const COOKIE = 'molly_session';
 const MAX_AGE = 14 * 86400;
 const now = () => new Date().toISOString();
 const uuid = () => crypto.randomUUID();
-const sessionShape = (c: any): Session => ({ isAdmin: c.get('identity').isAdmin, adminConfigured: !!c.env.ADMIN_PASSWORD && c.env.ADMIN_PASSWORD.length >= 16, identity: c.get('identity').identity });
+const sessionShape = async (c: any): Promise<Session> => ({ isAdmin: c.get('identity').isAdmin, adminConfigured: !!await readAdminCredential(c.env.DB) || !!c.env.ADMIN_PASSWORD && c.env.ADMIN_PASSWORD.length >= 16, identity: c.get('identity').identity });
 const apiKeySchema = z.string().min(1).max(4096).refine(v => !/[\r\n\x00]/.test(v), '密钥包含非法字符');
 const connectionSchema = z.object({ baseUrl: z.string().max(2048), apiKey: apiKeySchema });
 const jobSchema = z.object({parallel:z.boolean().optional(), id:z.string().uuid().default(() => crypto.randomUUID()), mode:z.enum(['quick','advanced','full']).default('quick'), apiKey:apiKeySchema,  providerName: z.string().trim().max(80).optional(), baseUrl: z.string().max(2048), model: z.string().trim().min(1).max(160) });
@@ -109,17 +109,21 @@ app.use('/api/*', async (c, next) => {
   const cookieName = surfaceContext.surface === "admin" ? "molly_admin_session" : COOKIE;
   const raw = getCookie(c, cookieName);
   const hash = raw && /^[a-f0-9]{64}$/.test(raw) ? await digest(raw) : null;
-  let session = hash ? await c.env.DB.prepare('SELECT id,owner_id,role FROM sessions WHERE id=? AND expires_at>?').bind(hash, Date.now()).first<{ id: string; owner_id: string; role: string }>() : null;
+  let session = hash ? await c.env.DB.prepare('SELECT id,owner_id,role,admin_version FROM sessions WHERE id=? AND expires_at>?').bind(hash, Date.now()).first<{ id: string; owner_id: string; role: string; admin_version: string|null }>() : null;
   if (!session) {
     const ip = c.req.header('cf-connecting-ip') || 'local';
     await limit(c.env.DB, `session:${await digest(ip)}`, 120, 3600);
     const bytes = new Uint8Array(32); crypto.getRandomValues(bytes);
     const value = Array.from(bytes, x => x.toString(16).padStart(2, '0')).join('');
     const sessionId = await digest(value);
-    session = { id: sessionId, owner_id: `guest:${uuid()}`, role: 'guest' };
+    session = { id: sessionId, owner_id: `guest:${uuid()}`, role: 'guest', admin_version:null };
     await c.env.DB.prepare('INSERT INTO sessions(id,owner_id,role,expires_at) VALUES(?,?,?,?)').bind(session.id, session.owner_id, session.role, Date.now() + MAX_AGE * 1000).run();
     await c.env.DB.batch([c.env.DB.prepare('DELETE FROM sessions WHERE expires_at<?').bind(Date.now()), c.env.DB.prepare('DELETE FROM rate_limits WHERE expires_at<?').bind(Date.now() - 3600000)]);
     setCookie(c, cookieName, value, { httpOnly: true, secure: new URL(c.req.url).protocol === 'https:', sameSite: 'Strict', maxAge: MAX_AGE, path: '/' });
+  }
+  if(session.role==='admin') {
+    const stored=await readAdminCredential(c.env.DB);
+    if(stored ? session.admin_version!==stored.version : !!session.admin_version && session.admin_version!=='bootstrap')session.role='guest';
   }
   const trustedUser = surfaceContext.surface === 'probe' && !surfaceContext.trustedGateway && c.env.TRUST_SITES_IDENTITY === 'true' && c.env.APP_ENV !== 'development' ? c.req.header('oai-authenticated-user-id') : null;
   c.set('identity', { sessionId: session.id, ownerId: trustedUser ? `chatgpt:${await digest(trustedUser)}` : session.owner_id, isAdmin: surfaceContext.surface === 'admin' && session.role === 'admin', identity: trustedUser ? 'chatgpt' : 'guest' });
@@ -129,26 +133,45 @@ app.use('/api/admin/*', async (c, next) => {
   if (!['/api/admin/login','/api/admin/session'].includes(c.req.path) && !c.get('identity').isAdmin) throw new AppError('请先登录管理员账号。', 401);
   await next();
 });
-app.get('/api/admin/session', c => c.json(sessionShape(c)));
-app.get('/api/session', c => c.json(sessionShape(c)));
+app.get('/api/admin/session', async c => c.json(await sessionShape(c)));
+app.get('/api/session', async c => c.json(await sessionShape(c)));
 app.get('/api/config', async c => c.json(await config(c.env.DB)));
 app.get('/api/probes', async c => c.json({ probes: lmPlan('high').filter(p => p.enabled).map(({ id, name, category, description, quick }) => ({ id, name, category, description, quick })) }));
 app.post('/api/admin/login', async c => {
   await limit(c.env.DB, `admin-ip:${await digest(c.req.header('cf-connecting-ip') || 'local')}`, 8, 900);
   const { password } = z.object({ password: z.string().max(4096) }).parse(await jsonBody(c));
-  if (!c.env.ADMIN_PASSWORD || c.env.ADMIN_PASSWORD.length < 16) throw new AppError('管理员密码尚未配置，请在服务器设置至少 16 位 ADMIN_PASSWORD。', 503);
-  const provided = await digest(password); const expected = await digest(c.env.ADMIN_PASSWORD); let diff = 0;
-  for (let i = 0; i < provided.length; i++) diff |= provided.charCodeAt(i) ^ expected.charCodeAt(i);
-  if (diff !== 0) throw new AppError('管理员密码错误。', 401);
-  await c.env.DB.prepare("UPDATE sessions SET role='admin' WHERE id=?").bind(c.get('identity').sessionId).run();
+  const stored=await readAdminCredential(c.env.DB);
+  if (!stored && (!c.env.ADMIN_PASSWORD || c.env.ADMIN_PASSWORD.length < 16)) throw new AppError('管理员密码尚未配置，请在服务器设置至少 16 位 ADMIN_PASSWORD。', 503);
+  if (!await verifyAdminPassword(password,stored,c.env.ADMIN_PASSWORD)) throw new AppError('管理员密码错误。', 401);
+  const version=stored?.version??'bootstrap';
+  const login=await c.env.DB.prepare(`UPDATE sessions SET role='admin',admin_version=? WHERE id=?
+    AND COALESCE((SELECT version FROM admin_credentials WHERE id=1),'bootstrap')=?`)
+    .bind(version,c.get('identity').sessionId,version).run();
+  if(!login.meta.changes)throw new AppError('密码已更新，请重新登录。',409);
   c.get('identity').isAdmin = true;
   await audit(c, 'admin.login', 'session');
-  return c.json(sessionShape(c));
+  return c.json(await sessionShape(c));
+});
+app.post('/api/admin/password', async c => {
+  await limit(c.env.DB,`admin-password:${await digest(c.req.header('cf-connecting-ip')||'local')}`,5,900);
+  const {currentPassword,newPassword,confirmPassword}=z.object({
+    currentPassword:z.string().min(1).max(4096),newPassword:z.string().min(16).max(256),confirmPassword:z.string().max(256),
+  }).parse(await jsonBody(c));
+  if(newPassword!==confirmPassword)throw new AppError('两次输入的新密码不一致。',400);
+  if(newPassword===currentPassword)throw new AppError('新密码不能与当前密码相同。',400);
+  const stored=await readAdminCredential(c.env.DB);
+  if(!await verifyAdminPassword(currentPassword,stored,c.env.ADMIN_PASSWORD))throw new AppError('当前密码错误。',400);
+  const credential=await createAdminCredential(newPassword);
+  const [changed]=await c.env.DB.batch(changeAdminPasswordStatements(c.env.DB,credential,stored?.version??'bootstrap',c.get('identity').sessionId,c.get('identity').ownerId));
+  if(!changed.meta.changes)throw new AppError('密码已更新，请重新登录。',409);
+  c.get('identity').isAdmin=false;
+  deleteCookie(c,'molly_admin_session',{path:'/',httpOnly:true,secure:new URL(c.req.url).protocol==='https:',sameSite:'Strict'});
+  return c.json(await sessionShape(c));
 });
 app.post('/api/admin/logout', async c => {
   await c.env.DB.prepare("UPDATE sessions SET role='guest' WHERE id=?").bind(c.get('identity').sessionId).run();
   c.get('identity').isAdmin = false;
-  return c.json(sessionShape(c));
+  return c.json(await sessionShape(c));
 });
 app.post('/api/models', async c => {
   await limit(c.env.DB, `models:${c.get('identity').ownerId}`, 15, 300);

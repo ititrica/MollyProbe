@@ -18,7 +18,7 @@ export default function StatusMark({status='pending',progress,label,size=19,font
     <svg className="status-mark-glyph" viewBox="0 0 20 20" width={size} height={size} aria-hidden="true">
       <circle cx="10" cy="10" r="8" pathLength="100" className="status-track" strokeDasharray={inactive?'2 7':undefined}/>
       {status==='running' && <circle cx="10" cy="10" r="8" pathLength="100" className={'status-progress'+(value===undefined?' status-spinning':'')}
-        strokeDasharray={`${value===undefined?25:value*100} 100`} transform="rotate(-90 10 10)"/>}
+        strokeDasharray={`${value===undefined?25:value*100} 100`}/>}
       {status==='done' && <path className="status-result" d="m6 10 3 3 5-6"/>}
       {status==='failed' && <path className="status-result" d="m7 7 6 6m0-6-6 6"/>}
       {status==='cancelled' && <path d="M6 10h8"/>}

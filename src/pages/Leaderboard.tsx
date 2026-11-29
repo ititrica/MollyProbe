@@ -138,15 +138,15 @@ export default function Leaderboard() {
                         variant={tone}
                         className="rank-trust"
                         data-trust={trust ?? "unknown"}
-                        title={entry.matchRate === undefined ? t("暂无数据") : t("相符率 {0}% · {1} 份已审核报告", {0:entry.matchRate.toFixed(1),1:entry.samples})}
+                        title={entry.matchRate === undefined ? t("暂无数据") : t("相符率 {0}% · {1} 次有效结果", {0:entry.matchRate.toFixed(1),1:entry.samples})}
                       >
                         {trust === "high" ? t("高") : trust === "medium" ? t("中") : trust === "low" ? t("低") : "—"}
                       </Badge>
                     </Table.Cell>
-                    <Table.Cell className="font-medium tabular-nums text-foreground" title={t("相符报告占有效指纹报告的比例，疑似计入分母，数据不足除外")}>
+                    <Table.Cell className="font-medium tabular-nums text-foreground" title={t("同站点、同模型、同结果 6 小时内计一次；指纹相符计为通过，疑似计入分母，数据不足除外")}>
                       {entry.fingerprintPassRate == null ? "—" : `${Number(entry.fingerprintPassRate.toFixed(1))}%`}
                     </Table.Cell>
-                    <Table.Cell className="font-medium tabular-nums text-foreground" title={t("智力基准通过报告占有效智力报告的比例，数据不足除外")}>
+                    <Table.Cell className="font-medium tabular-nums text-foreground" title={t("同站点、同模型、同结果 6 小时内计一次；智力通过计为通过，数据不足除外")}>
                       {entry.intelligencePassRate == null ? "—" : `${Number(entry.intelligencePassRate.toFixed(1))}%`}
                     </Table.Cell>
                     <Table.Cell className="py-4 whitespace-normal break-all">

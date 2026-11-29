@@ -3,12 +3,12 @@ import { assessDetection, combineCoreResults } from '../shared/assessment';
 import type { Run } from '../shared/types';
 import type { HistoryResult } from '../shared/jobs';
 
-function evidence(identity:HistoryResult,passed:number|null):Pick<Run,'fingerprint'|'identity'> {
+function evidence(identity:HistoryResult,passed:number|null):Pick<Run,'fingerprint'|'aig'> {
   return {fingerprint:{verdict:identity==='suspected'?'insufficient':identity,model:identity==='insufficient'?null:'candidate',valid_samples:identity==='insufficient'?0:120},
-    identity:{degradation:{passed:passed??0,total:10,status:passed===null?'insufficient':passed>=8?'healthy':passed>=5?'degraded':'failed'}}} as Pick<Run,'fingerprint'|'identity'>;
+    aig:{identityStatus:identity,intelligence:{passed:(passed??0)*2,total:20,graded:20,status:passed===null?'insufficient':passed>=8?'pass':'fail'}}} as Pick<Run,'fingerprint'|'aig'>;
 }
 describe('two independent core verdicts',()=>{
-  it('preserves the original 80% intelligence threshold and fails a matching identity at 70%',()=>{
+  it('uses the site 80% GSM8K threshold and fails a matching identity at 70%',()=>{
     expect(assessDetection(evidence('match',8))).toMatchObject({identity:'match',intelligence:'pass',intelligenceScore:80,overall:'match'});
     expect(assessDetection(evidence('match',7))).toMatchObject({identity:'match',intelligence:'fail',intelligenceScore:70,overall:'mismatch'});
   });
@@ -25,8 +25,8 @@ describe('two independent core verdicts',()=>{
     expect(assessDetection({})).toMatchObject({identity:'insufficient',intelligence:'insufficient',overall:'insufficient'});
   });
   it('does not turn partial or invalid intelligence counts into a graded result',()=>{
-    for(const invalid of [{passed:8,total:9,status:'healthy'},{passed:11,total:10,status:'healthy'},{passed:NaN,total:10,status:'healthy'},{passed:10,total:10,status:'insufficient'}]){
-      const run=evidence('match',10);run.identity!.degradation=invalid as NonNullable<Run['identity']>['degradation'];
+    for(const invalid of [{passed:16,total:19,graded:19,status:'pass'},{passed:21,total:20,graded:20,status:'pass'},{passed:NaN,total:20,graded:20,status:'pass'},{passed:20,total:20,graded:20,status:'insufficient'}]){
+      const run=evidence('match',10);run.aig!.intelligence=invalid as NonNullable<Run['aig']>['intelligence'];
       expect(assessDetection(run)).toMatchObject({intelligence:'insufficient',intelligenceScore:null,overall:'insufficient'});
     }
   });

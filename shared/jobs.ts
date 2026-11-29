@@ -21,5 +21,5 @@ export interface HistoryEntry {
 
 /** Old full plans were the eleven-check advanced suite. Never reinterpret them as the new benchmark. */
 export function restoreJobMode(run: {mode?:DetectionMode;suiteVersion:string}) {
-  if(run.mode==='full'&&!run.suiteVersion.includes('+bazaar-full-')&&!run.suiteVersion.startsWith('llmprobe-'))run.mode='advanced';
+  if(run.mode==='full'&&!run.suiteVersion.includes('+bazaar-full-')&&!run.suiteVersion.startsWith('llmprobe-')&&!run.suiteVersion.startsWith('aig-'))run.mode='advanced';
 }

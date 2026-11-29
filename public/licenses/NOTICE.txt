@@ -1,0 +1,18 @@
+MollyProbe
+Copyright (C) 2026 MollyProbe contributors
+
+MollyProbe's original code is licensed under GNU AGPL-3.0-only.
+The complete license is in LICENSE. Corresponding source:
+https://github.com/ititrica/MollyProbe
+
+Third-party software and data retain their original licenses and notices.
+See THIRD_PARTY_NOTICES.md and licenses/DEPENDENCY-LICENSES.txt.
+
+Included benchmark sources:
+- Ikaleio/lm-detector: MIT
+- Tencent AI-Infra-Guard api_checker: Apache-2.0
+- PAMELA reference distributions by Tomas Bruckner: CC BY 4.0
+- OpenAI GSM8K: MIT
+
+Brand names and icons remain the property of their respective owners.
+This notice does not relicense third-party works or grant trademark rights.

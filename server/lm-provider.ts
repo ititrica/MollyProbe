@@ -1,11 +1,10 @@
 import { recoverEngineCompletion } from './engine-completion';
-import { classifyChannelSignature } from './vendor/bazaarlink/channel-signature';
+import { StreamEvidence } from './aig/stream';
 import type { Probe, ProbeResult, Protocol, Run } from '../shared/types';
 import { maxSampleAttempts } from '../shared/types';
 import { completionBody, parseNumbers, readCompletion } from './vendor/lm-detector/core.mjs';
 import { AppError, maskSecret, validatePublicUrl, boundedJson } from './security';
 import { endpoint } from './provider';
-import { checkSSECompliance } from './vendor/bazaarlink/sse-compliance';
 
 const paths: Record<Protocol,string> = { openai: 'chat/completions', responses: 'responses', anthropic: 'messages' };
 const tryNext = new Set([400, 401, 403, 404, 405, 415, 422, 501]);
@@ -106,6 +105,7 @@ export function probeBody(protocol: Protocol, model: string, probe: Probe) {
     if(protocol==='anthropic'){body.thinking={type:'enabled',budget_tokens:1024};delete body.temperature;}
     if(protocol==='responses'){body.reasoning={effort:'medium'};delete body.temperature;}
   }
+  if(params.disable_reasoning&&protocol==='openai'){body.reasoning={enabled:false};body.include_reasoning=false;}
   return body;
 }
 export interface SamplingEvents {
@@ -124,6 +124,7 @@ export async function sampleLm(run: Run, apiKey:string, probe:Probe, events?:Sam
   const expected = probe.checker === 'fingerprint' ? Number(probe.parameters?.expected_count) : undefined;
   const cap = events ? expected : undefined;
   let protocolIndex = 0;
+  let compact = false;
   const root = providerRoot(await validatePublicUrl(run.baseUrl));
   // Legacy browser-stepped runs may negotiate a protocol, but are never automatically replayed.
   const budget = events ? maxSampleAttempts : order.length;
@@ -143,11 +144,13 @@ export async function sampleLm(run: Run, apiKey:string, probe:Probe, events?:Sam
     let fallback = false;
     try {
       const body = probeBody(protocol,run.model,probe);
+      if(compact){delete body.reasoning;delete body.include_reasoning;}
       const response = await fetch(endpoint(root,paths[protocol]), {method:'POST',headers:requestHeaders(protocol,apiKey),
         body:JSON.stringify(body),redirect:'manual',signal:signal ? AbortSignal.any([signal,AbortSignal.timeout(120000)]) : AbortSignal.timeout(120000)});
       if (!response.ok || response.headers.get('content-type')?.includes('text/html')) {
         await response.body?.cancel();
-        fallback = (tryNext.has(response.status) || response.ok) && protocolIndex + 1 < order.length;
+        if(response.status===400&&probe.parameters?.disable_reasoning&&protocol==='openai'&&!compact)compact=true;
+        else fallback = (tryNext.has(response.status) || response.ok) && protocolIndex + 1 < order.length;
         throw new AppError('采样接口 ' + paths[protocol] + ' 返回 HTTP ' + response.status + '。');
       }
       let received = 0;
@@ -168,20 +171,17 @@ export async function sampleLm(run: Run, apiKey:string, probe:Probe, events?:Sam
       let reasoning=false;
       const meter = {update:validateText, reasoning() { reasoning=true;events?.receiving(received); }};
       const streamed=!!response.headers.get('content-type')?.includes('text/event-stream');
-      const lines:string[]=[];let wire='';const decoder=new TextDecoder();
-      const observe=probe.benchmarkId==='sse_compliance'&&streamed&&protocol==='openai'?(chunk:Uint8Array)=>{
-        wire+=decoder.decode(chunk,{stream:true});const pieces=wire.split('\n');wire=pieces.pop()??'';
-        for(const line of pieces)if(line.startsWith('data:'))lines.push(line.slice(5).trim());
-      }:undefined;
+      const wire=new StreamEvidence(protocol);
+      const observe=probe.checker==='aig'&&streamed?(chunk:Uint8Array)=>wire.consume(chunk):undefined;
       let reply:Awaited<ReturnType<typeof readCompletion>>;
       let nativeRefusal=false,truncated=false;
       try { reply=await readCompletion(boundedResponse(response,observe),protocol,onText,undefined,cap,meter); }
       catch(error) {
-        const recovered=probe.checker==='bazaar'?recoverEngineCompletion(error,protocol):null;
+        const recovered=['aig','gsm8k'].includes(probe.checker)?recoverEngineCompletion(error,protocol):null;
         if(!recovered)throw error;
         ({reply,nativeRefusal,truncated}=recovered);
       }
-      if(observe){wire+=decoder.decode();if(wire.startsWith('data:'))lines.push(wire.slice(5).trim());}
+      if(observe)wire.end();
       signal?.throwIfAborted();
       validateText(reply.text);
       if (!reply.text.trim()&&!nativeRefusal) throw new AppError('上游返回空回答。');
@@ -194,11 +194,11 @@ export async function sampleLm(run: Run, apiKey:string, probe:Probe, events?:Sam
       result.inputTokens = count(reply.usage?.input_tokens ?? reply.usage?.prompt_tokens);
       result.outputTokens = count(reply.usage?.output_tokens ?? reply.usage?.completion_tokens);
       result.response = reply.text;
-      if(probe.checker==='bazaar')result.transport={protocol,streamed,reasoning,nativeRefusal,truncated,
+      if(probe.checker!=='fingerprint')result.transport={protocol,streamed,reasoning,nativeRefusal,truncated,
         ttftMs:firstTextAt?firstTextAt-start:undefined,
-        channel:probe.benchmarkId==='channel_signature'?classifyChannelSignature({headers:Object.fromEntries(response.headers),messageId:null,rawBody:reply.text}).channel:undefined,
+        finish:wire.finish,
         cache:response.headers.has('x-cache')?maskSecret(response.headers.get('x-cache')!,apiKey).slice(0,100):undefined,
-        sse:observe?checkSSECompliance(lines).passed:streamed?undefined:false};
+        streamEvidence:observe?{...wire.snapshot(),models:wire.snapshot().models.map(m=>maskSecret(m,apiKey))}:undefined};
       result.status = 'observed';
       delete result.error;
       break;

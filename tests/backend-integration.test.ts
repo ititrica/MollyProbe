@@ -1,10 +1,13 @@
+vi.mock('../server/vendor/lm-detector/shared_detector.bin',async()=>({default:await (await import('node:fs/promises')).readFile(new URL('../server/vendor/lm-detector/shared_detector.bin',import.meta.url))}));
+import gsm from '../server/vendor/gsm8k/questions.json';
+import pamela from '../server/vendor/tencent-api-checker/pamela/config/prompts.json';
 import { automaticReviewStatements } from '../server/leaderboard';
 import { assessDetection } from '../shared/assessment';
-import { engineCounts } from '../server/engine-plan';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { engineCounts, enginePlan } from '../server/engine-plan';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Miniflare, convertV4MiniflareOptions, Response as MFResponse } from 'miniflare';
 import { build } from 'esbuild';
-import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { readFile, readdir, mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import samples from './fixtures/lm-haiku-outputs.json';
@@ -55,10 +58,10 @@ beforeAll(async()=>{
   mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-11-28',d1Databases:['DB'],durableObjects:{JOB_QUEUE:'ProbeQueue'},bindings:{APP_ENV:'development',APP_SURFACE:'probe',APP_ADMIN_URL:adminOrigin,APP_RANK_URL:rankOrigin,SURFACE_GATEWAY_SECRET:gatewaySecret,ADMIN_PASSWORD:password},outboundService:async(req:any)=>{
     const url=new URL(req.url);
     if(url.hostname==='cloudflare-dns.com')return new MFResponse(JSON.stringify({Status:0,Answer:[{type:1,data:'8.8.8.8'}]}));
-    if(url.hostname==='bazaarlink.ai')return new MFResponse(JSON.stringify({models:[]}));
     if(url.hostname!=='fixture.example')throw new Error('Unexpected external fetch');
     triedPaths.push(url.pathname);
     if(url.pathname.endsWith('/models')) {
+      if(url.pathname.startsWith('/complete/'))outbound++;
       if (fixtureMode === 'responses-only' && req.headers.get('x-api-key') !== apiKey) return new MFResponse(null, {status:401});
       return new MFResponse(JSON.stringify({data:[{id:'alias-gpt'},{id:'alias-gpt'}]}), {headers:{'content-type':'application/json'}});
     }
@@ -77,8 +80,27 @@ beforeAll(async()=>{
       const content=messages.at(-1).content;
       const prompt=typeof content==='string'?content:content.find((c:any)=>c.type==='text'||c.type==='input_text')?.text??'';
       const count=(sampledPrompts.get(prompt)??0)+1;sampledPrompts.set(prompt,count);
-      if(prompt==='Compute 347 * 89. Output only the integer, no words.'&&count===1)return new MFResponse(null,{status:502});
-      const answer=body.temperature===undefined?samples[0]:prompt==='Compute 347 * 89. Output only the integer, no words.'?'30883':'fixture observation';
+      const timed=url.pathname.startsWith('/complete/timed/');
+      if(timed){peak=Math.max(peak,++simultaneous);await new Promise(resolve=>setTimeout(resolve,15));}
+      if(prompt===gsm[0].question&&count===1){
+        if(timed)simultaneous--;
+        return new MFResponse(null,{status:502});
+      }
+      const math=gsm.find(q=>q.question===prompt),task=pamela.tasks.find(t=>Object.values(t.prompts).includes(prompt));
+      const lang=task?Object.entries(task.prompts).find(([,p])=>p===prompt)?.[0]:undefined;
+      const answer=body.max_tokens===undefined&&body.max_output_tokens===undefined?samples[0]:math?'#### '+math.answer.split('####').at(-1)!.trim():
+        task?.normalize_as==='integer'?'7':task?.normalize_as==='grapheme'?'a':task?.normalize_as==='binary'?({en:'heads',ru:'орёл',zh:'正面',ar:'صورة'} as Record<string,string>)[lang!]:'fixture observation';
+      if(timed){
+        const text=body.stream?'data: '+JSON.stringify({choices:[{index:0,delta:{content:answer}}]})+'\n\ndata: '+JSON.stringify({choices:[{index:0,delta:{},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n':JSON.stringify({choices:[{message:{content:answer},finish_reason:'stop'}],usage:{prompt_tokens:2,completion_tokens:1}});
+        async function* stream(){
+          try {
+            yield new TextEncoder().encode(text.slice(0,8));
+            await new Promise(resolve=>setTimeout(resolve,30+prompt.length%5*10));
+            yield new TextEncoder().encode(text.slice(8));
+          } finally {simultaneous--;}
+        }
+        return new MFResponse(stream(),{headers:{'content-type':body.stream?'text/event-stream':'application/json','x-cache':'MISS'}});
+      }
       if(!body.stream)return new MFResponse(JSON.stringify({choices:[{message:{content:answer},finish_reason:'stop'}],usage:{prompt_tokens:2,completion_tokens:1}}),{headers:{'content-type':'application/json','x-cache':'MISS'}});
       return new MFResponse('data: '+JSON.stringify({choices:[{index:0,delta:{content:answer}}]})+'\n\ndata: '+JSON.stringify({choices:[{index:0,delta:{},finish_reason:'stop'}]})+'\n\ndata: [DONE]\n\n',{headers:{'content-type':'text/event-stream'}});
     }
@@ -138,7 +160,7 @@ beforeAll(async()=>{
     return new MFResponse(events.map(v=>`data: ${typeof v==='string'?v:JSON.stringify(v)}\n\n`).join(''),{headers:{'content-type':'text/event-stream'}});
   }}));
   db=await mf.getD1Database('DB') as unknown as D1Database;
-  const schema=(await Promise.all(['0000_initial.sql','0001_job_queue.sql','0002_automatic_ranking.sql','0003_dual_core_ranking.sql'].map(name=>readFile('drizzle/'+name,'utf8')))).join('\n--> statement-breakpoint\n');
+  const schema=(await Promise.all((await readdir('drizzle')).filter(n=>n.endsWith('.sql')).sort().map(name=>readFile('drizzle/'+name,'utf8')))).join('\n--> statement-breakpoint\n');
   for(const stmt of schema.split('--> statement-breakpoint'))if(stmt.trim())await db.prepare(stmt).run();
 },30000);
 afterAll(async()=>{await mf?.dispose();if(temp)await rm(temp,{recursive:true,force:true});});
@@ -296,16 +318,16 @@ describe('D1-backed private evidence and administrator workflow',()=>{
       expect(run.reviewStatus).toBe('private');
       expect((await request('bob','/api/leaderboard')).data.entries).toHaveLength(i?1:0);
       // Admission fixture: a completed engine report with independently measured dimensions.
-      run.mode='advanced';run.packageId='Bazaarlinkorg/LLMprobe-engine';run.suiteVersion='llmprobe-fixture';
+      run.mode='advanced';run.packageId='Tencent/AI-Infra-Guard/api_checker';run.suiteVersion='aig-fixture';
       run.fingerprint={...run.fingerprint!,verdict:'match',model:run.model,claimed_model:run.model};
-      run.identity={degradation:{passed:9,total:10,status:'healthy'}} as Run['identity'];
+      run.aig={identityStatus:'match',intelligence:{passed:18,total:20,graded:20,status:'pass'}} as Run['aig'];
       run.assessment=assessDetection(run);
       await db.prepare('UPDATE runs SET data=? WHERE id=?').bind(JSON.stringify(run),run.id).run();
       await db.batch(automaticReviewStatements(db,run));
-      const board=(await request('bob','/api/leaderboard')).data;expect(board.entries).toHaveLength(1);expect(board.entries[0].samples).toBe(i+1);expect(board.minSamples).toBe(1);
+      const board=(await request('bob','/api/leaderboard')).data;expect(board.entries).toHaveLength(1);expect(board.entries[0].samples).toBe(1);expect(board.minSamples).toBe(1);
       expect(board.entries[0]).toMatchObject({siteUrl:'https://fixture.example',fingerprintPassRate:100,intelligencePassRate:100});
       expect(JSON.stringify(board)).not.toContain('/v1');expect(JSON.stringify(board)).not.toContain('results');expect(JSON.stringify(board)).not.toContain(apiKey);
-      if(i===2){expect((await request('admin',`/api/admin/runs/${run.id}/review`,{decision:'reject',note:'withdrawn'})).status).toBe(200);expect((await request('bob','/api/leaderboard')).data.entries[0].samples).toBe(2);}
+      if(i===2){expect((await request('admin',`/api/admin/runs/${run.id}/review`,{decision:'reject',note:'withdrawn'})).status).toBe(200);expect((await request('bob','/api/leaderboard')).data.entries[0].samples).toBe(1);}
     }
   },30000);
   it('never treats an administrator cookie as admin authority on the probe origin',async()=>{
@@ -356,7 +378,7 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     expect((await request('queued-b',progressUrl)).status).toBe(404);
     const full=(await request('queued-b','/api/runs/'+second)).data;
     expect(quick).toMatchObject({reviewStatus:'private',queueState:'completed',completed:3,total:3,claimedModel:'gemini-3.8-flash'});
-    expect(full).toMatchObject({reviewStatus:'approved',assessment:{identity:'insufficient',intelligence:'fail',overall:'mismatch'},queueState:'completed',completed:engineCounts.advanced,total:engineCounts.advanced,packageId:'Bazaarlinkorg/LLMprobe-engine',fingerprint:{verdict:'insufficient',model:null}});
+    expect(full).toMatchObject({reviewStatus:'approved',assessment:{intelligence:'pass'},queueState:'completed',completed:engineCounts.advanced,total:engineCounts.advanced,packageId:'Tencent/AI-Infra-Guard/api_checker'});
     expect(quick.completedAt <= full.completedAt).toBe(true);
     expect(full.results.some((r:any)=>r.probeId.startsWith('llmmap-'))).toBe(false);
     expect(outbound-start).toBe(3+engineCounts.advanced+1);
@@ -364,24 +386,43 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     expect(feed.find((e:any)=>e.id===first).result).toBe(quick.fingerprint.verdict === 'insufficient' ? 'suspected' : quick.fingerprint.verdict);
     expect(JSON.stringify(feed)).not.toContain(apiKey);
     expect(JSON.stringify(feed)).not.toContain('reportedModel');
-    expect(feed.find((e:any)=>e.id===second).result).toBe('mismatch');
+    expect(feed.find((e:any)=>e.id===second).result).toBe(full.assessment.overall);
     expect((await request('queued-b','/api/runs/'+second+'?view=progress')).data.assessment).toEqual(full.assessment);
     expect((await db.prepare('SELECT data FROM runs WHERE id=?').bind(first).first<{data:string}>())?.data).not.toContain(apiKey);
   },35000);
-  it('runs the complete public benchmark and retries only its failed canary',async()=>{
+  it('runs the complete public benchmark and retries only its failed math question',async()=>{
     sampledPrompts.clear();const id=crypto.randomUUID();const start=outbound;
     const modes=(await request('complete-user','/api/job-modes')).data;
     expect(modes).toMatchObject(engineCounts);
     expect((await request('complete-user','/api/jobs',{...connection,baseUrl:'https://fixture.example/complete/v1',id,apiKey,mode:'full'})).status).toBe(202);
     await expect.poll(async()=>(await db.prepare('SELECT status FROM runs WHERE id=?').bind(id).first<{status:string}>())?.status,{timeout:35000,interval:100}).toBe('completed');
     const run=(await request('complete-user','/api/runs/'+id)).data;
-    expect(run).toMatchObject({mode:'full',completed:engineCounts.full,total:engineCounts.full,parallel:false});
-    expect(outbound-start,JSON.stringify(run.sampling.filter((s:any)=>s.attempt>1))).toBe(engineCounts.full-2+1);
-    expect(run.results.find((r:any)=>r.probeId==='canary:math-mul').status).toBe('passed');
-    expect(run.sampling.find((s:any)=>s.name==='Canary · math-mul').attempt).toBe(2);
-    expect(run.benchmark.ungraded).toBeGreaterThan(0);
+    expect(run).toMatchObject({mode:'full',completed:engineCounts.full,total:engineCounts.full,parallel:true});
+    expect(outbound-start,JSON.stringify(run.sampling.filter((s:any)=>s.attempt>1))).toBe(engineCounts.full-7+1);
+    expect(run.results.find((r:any)=>r.probeId==='gsm8k:0').status).toBe('passed');
+    expect(run.sampling.find((s:any)=>s.name==='推理题 1').attempt).toBe(2);
+    expect(run.aig.intelligence).toMatchObject({passed:20,graded:20,score:100});
     expect(JSON.stringify(run)).not.toContain(apiKey);
   },40000);
+  it.each([
+    {mode:'advanced' as const,parallel:true}, {mode:'full' as const,parallel:true},
+    {mode:'advanced' as const,parallel:false}, {mode:'full' as const,parallel:false},
+  ])('runs $mode with parallel=$parallel without losing results or replaying successes',async({mode,parallel})=>{
+    sampledPrompts.clear();simultaneous=0;peak=0;
+    const id=crypto.randomUUID(),user=`engine-${mode}-${parallel}`,start=outbound;
+    expect((await request(user,'/api/jobs',{...connection,baseUrl:'https://fixture.example/complete/timed/v1',id,apiKey,mode,parallel})).status).toBe(202);
+    await expect.poll(async()=>(await db.prepare('SELECT status FROM runs WHERE id=?').bind(id).first<{status:string}>())?.status,
+      {timeout:90000,interval:100}).toBe('completed');
+    const run=(await request(user,'/api/runs/'+id)).data;
+    expect(peak).toBe(parallel?5:1);expect(simultaneous).toBe(0);
+    expect(run).toMatchObject({parallel,completed:engineCounts[mode],total:engineCounts[mode]});
+    expect(run.results.slice(3).map((r:any)=>r.probeId)).toEqual(enginePlan(mode).slice(3).map(p=>p.id));
+    expect(new Set(run.results.map((r:any)=>r.probeId)).size).toBe(run.total);
+    expect(outbound-start).toBe(engineCounts[mode]-(mode==='full'?7:0)+1);
+    expect(run.sampling.filter((s:any)=>s.attempt>1)).toMatchObject([{name:'推理题 1',attempt:2}]);
+    expect(run.sampling.every((s:any)=>['done','skipped'].includes(s.state))).toBe(true);
+    if(mode==='full')expect(run.results.filter((r:any)=>r.probeId.startsWith('aig-signature:')).every((r:any)=>r.skipped)).toBe(true);
+  },100000);
   it.each([true,false])('dispatches quick samples with parallel=%s, streams counts, and retries only the failed challenge',async parallel => {
     sampledPrompts.clear(); peak=0; simultaneous=0;
     const user='timed-'+parallel, id=crypto.randomUUID();

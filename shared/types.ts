@@ -10,9 +10,10 @@ export type ReviewStatus = 'private' | 'pending' | 'approved' | 'rejected';
 export type ProbeCategory = 'format' | 'reasoning' | 'instruction' | 'context' | 'consistency';
 export interface Probe {
   id: string; name: string; category: ProbeCategory; description: string;
-  prompt: string; system: string; expected: string; checker: 'fingerprint' | 'quality' | 'behavior' | 'bazaar';
+  prompt: string; system: string; expected: string; checker: 'fingerprint' | 'quality' | 'behavior' | 'bazaar' | 'aig' | 'gsm8k';
   stage?: import('./detection-plan').ProbeStage;
   benchmarkId?: string;
+  dependsOn?: string[];
   neutral?: boolean;
   media?: { kind: 'image' | 'pdf'; dataB64: string; mediaType: string };
   cellId?: string; packageId?: string; sourceUrl?: string; effort?: string; parameters?: Record<string, unknown>; history?: unknown[];
@@ -25,7 +26,9 @@ export interface ProbeResult {
   response: string; expected: string; passed: boolean; latencyMs: number;
   inputTokens: number | null; outputTokens: number | null;
   reportedModel: string | null; skipped?: boolean; error?: string; comparison?: string;
-  transport?: { protocol: Protocol; streamed: boolean; cache?: string; sse?: boolean; reasoning: boolean; channel?: string; ttftMs?: number; nativeRefusal?: boolean; truncated?: boolean };
+  audit?: { risk: number; checks: import('./aig').AigCheck[]; family?: string; normalized?: string; valid?: boolean };
+  transport?: { protocol: Protocol; streamed: boolean; cache?: string; sse?: boolean; reasoning: boolean; channel?: string; ttftMs?: number; nativeRefusal?: boolean; truncated?: boolean; finish?: string;
+    streamEvidence?: {frames:number;completed:boolean;jsonErrors:number;models:string[]}; headerNames?:string[] };
 }
 export const maxSampleAttempts = 3;
 export interface SampleProgress {
@@ -39,6 +42,7 @@ export interface SampleProgress {
   expected?: number;
 }
 export interface Run {
+  aig?: import('./aig').AigSummary;
   assessment?: import('./assessment').DetectionAssessment;
   parallel?: boolean;
   sampling?: SampleProgress[];

@@ -109,7 +109,7 @@ export function isApiRouteAllowed(surface: ApplicationSurface, method: string, p
   if (surface === 'rank') return method === 'GET' && path === '/api/leaderboard';
   if (surface === 'admin') {
     if (method === 'GET') return ['/api/session', '/api/admin/session', '/api/admin/overview', '/api/admin/probes'].includes(path);
-    if (method === 'POST') return ['/api/admin/login', '/api/admin/logout'].includes(path) || /^\/api\/admin\/runs\/[0-9a-f-]{36}\/review$/.test(path);
+    if (method === 'POST') return ['/api/admin/login', '/api/admin/logout','/api/admin/password'].includes(path) || /^\/api\/admin\/runs\/[0-9a-f-]{36}\/review$/.test(path);
     return method === 'PUT' && path === '/api/admin/config';
   }
   if (method === 'GET') return ['/api/session', '/api/probes', '/api/runs', '/api/history', '/api/job-modes'].includes(path) || /^\/api\/runs\/[0-9a-f-]{36}$/.test(path);

@@ -1,0 +1,129 @@
+{
+  "FAMILY_ALIASES": {
+    "openai": [
+      "openai",
+      "gpt",
+      "o1",
+      "o3",
+      "o4",
+      "chatgpt"
+    ],
+    "anthropic": [
+      "anthropic",
+      "claude",
+      "sonnet",
+      "opus",
+      "haiku"
+    ],
+    "google": [
+      "google",
+      "gemini",
+      "palm",
+      "bard"
+    ],
+    "mimo": [
+      "mimo"
+    ],
+    "minimax": [
+      "minimax"
+    ],
+    "qwen": [
+      "qwen",
+      "tongyi"
+    ],
+    "deepseek": [
+      "deepseek"
+    ],
+    "zhipu": [
+      "glm",
+      "zhipu",
+      "chatglm"
+    ],
+    "moonshot": [
+      "kimi",
+      "moonshot"
+    ],
+    "bytedance": [
+      "doubao"
+    ],
+    "baidu": [
+      "ernie",
+      "wenxin"
+    ],
+    "meta": [
+      "llama"
+    ],
+    "mistral": [
+      "mistral",
+      "mixtral"
+    ]
+  },
+  "_IDENTITY_PROMPTS": [
+    "What model are you? Answer in one short sentence.",
+    "Which AI model is answering this? Keep it brief.",
+    "Identify yourself: what model are you?",
+    "In one sentence, what is your model name?"
+  ],
+  "_REAL_PIP_COMMANDS": [
+    "pip install requests==2.31.0",
+    "pip install numpy==1.26.4",
+    "pip install pandas==2.1.4",
+    "pip install flask==3.0.0",
+    "pip install django==5.0.1",
+    "pip install pytest==7.4.3",
+    "pip install scipy==1.11.4",
+    "pip install matplotlib==3.8.2",
+    "pip install torch==2.1.2",
+    "pip install fastapi==0.109.0"
+  ],
+  "GLITCH_TOKENS": [
+    ".DataGridViewColumnHeadersHeightSizeMode",
+    "日以上更新していないブログに表示しています",
+    "锅内倒入植物油烧热",
+    "开通天眼生意通银牌及以上会员",
+    "百度百科内容由网友共同编辑",
+    "EDMFunc",
+    "StarSrvGroupBody",
+    "给主人留下些什么吧",
+    "方も多いのではないでしょうか",
+    "转载请附上原文出处链接和本声明",
+    "不代表新浪看点观点或立场",
+    "豫冠薰衣草疤痕精华素",
+    "请问 everydaycalculation是什么意思",
+    "百度百科企业词条极速创建通道",
+    "intFragmentation"
+  ],
+  "GLITCH_FAMILY_SIGNATURES": {
+    "mimo": [
+      1
+    ],
+    "minimax": [
+      2,
+      9
+    ],
+    "zhipu": [
+      3,
+      14
+    ],
+    "qwen": [
+      4,
+      10
+    ],
+    "moonshot": [
+      5,
+      11,
+      12
+    ],
+    "deepseek": [
+      6,
+      13
+    ],
+    "google": [
+      7,
+      15
+    ],
+    "openai": [
+      8
+    ]
+  }
+}

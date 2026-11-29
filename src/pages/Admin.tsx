@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
+import { AdminPasswordForm } from '../components/AdminPasswordForm';
 import type {
   AdminOverview,
   FingerprintPackageInfo,
@@ -671,7 +672,7 @@ export default function Admin() {
               </Card>
             </Tabs.Content>
 
-            <Tabs.Content value="settings" className="pt-2">
+            <Tabs.Content value="settings" className="space-y-5 pt-2">
               {config && (
                 <Card className="max-w-2xl overflow-hidden">
                   <form
@@ -753,6 +754,14 @@ export default function Admin() {
                   </form>
                 </Card>
               )}
+              <AdminPasswordForm busy={busy} onSubmit={async values=>{
+                setBusy(true);setError('');setNotice('');
+                try {
+                  const next=await api<Session>('/api/admin/password',{method:'POST',body:JSON.stringify(values)});
+                  setSession(next);setPassword('');setOverview(null);setReport(null);
+                  setNotice('密码已修改，请使用新密码登录。');
+                }finally{setBusy(false);}
+              }} />
             </Tabs.Content>
           </Tabs>
         </>

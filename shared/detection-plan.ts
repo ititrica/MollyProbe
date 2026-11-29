@@ -1,13 +1,13 @@
 import type { DetectionMode } from './jobs';
 
 export const engineStages = {
-  identity: '模型家族识别', security: '安全性', submodel: '子模型识别', behavior: '行为扩展指纹',
-  quality: '模型质量', integrity: '接口完整性', multimodal: '多模态', signature: '签名验证',
+  random: '数组指纹', identity: '身份交叉核验', distribution: '多语言分布指纹', intelligence: '数学推理能力',
+  integrity: '接口与内容审计', context: '上下文完整性', signature: '原生协议验证',
 } as const;
 export type EngineStage = keyof typeof engineStages;
 // Historical stage keys remain readable; stored runs are never reclassified in place.
-export type ProbeStage = EngineStage | 'advanced' | 'full' | 'knowledge' | 'capability' | 'v3h' | 'intelligence' | 'context';
+export type ProbeStage = EngineStage | 'advanced' | 'full' | 'knowledge' | 'capability' | 'v3h' | 'security' | 'submodel' | 'behavior' | 'quality' | 'multimodal';
 export const modeStages: Record<DetectionMode, EngineStage[]> = {
-  quick: [], advanced: ['identity','submodel','behavior','quality'],
-  full: ['identity','security','submodel','behavior','quality','integrity','multimodal','signature'],
+  quick: [], advanced: ['random','identity','distribution','intelligence'],
+  full: ['random','identity','distribution','intelligence','integrity','context','signature'],
 };

@@ -1,0 +1,27 @@
+{
+  "repository": "Tencent/AI-Infra-Guard",
+  "commit": "cae129bc7ad58423f555b4bb66a113a405a190f0",
+  "license": "Apache-2.0",
+  "pamelaReference": {
+    "doi": "10.5281/zenodo.21278557",
+    "license": "CC-BY-4.0",
+    "author": "Tomáš Bruckner",
+    "title": "Single-token output distributions as behavioral fingerprints of large language models"
+  },
+  "sha256": {
+    "README.md": "fb3d11983a8f9fbb45357b8c69541750b00ce79d6bb24ccbb1b1c138a101a911",
+    "THIRD_PARTY_NOTICES.md": "692bdfb500ebb7302534f14045025becfdd4047da09d7109eaa1dfd8f6d27f96",
+    "algorithms/relay_audit.py": "e013681cd8f6d33e6ea420074e616e00b132c0d1a68db5e8a2ec5475cbec6327",
+    "algorithms/signature.py": "b91f2256dc5641ccca79032ecbe8628b85445f17505843b8577c28ed38eebf0d",
+    "algorithms/pamela.py": "16d532284122a4fbd1057b43a067e5336048693cf35290fe1da5d9ec3d4e814d",
+    "pamela/config/prompts.json": "32f4fc3ab5077438f362bb4d0c06d1ebbe2bb5d2e0809474045dcd60a6b592c1",
+    "pamela/config/color-lexicon.json": "6564dff8c3fbe64509bfd816bc8cc6f94249cdf4924818e301f74b58fdbac06c",
+    "pamela/config/run.config.json": "b188f9983ddd0046f7f754e9709fc5d700f9a2781d38d94b55742b9c38ac24e3",
+    "pamela/reference/distributions.json": "ef2d5b96090d33f2a4d1153517a0ff6043d4aacf3eff3ece64c5212367c96ae9",
+    "pamela/reference/README.md": "e184f7617735eb0bcddd95816dfcac540c7230de140eb98b84af78812922b1d7",
+    "LICENSE": "e77b34bf79aede74ad23d3fe9b54bfd24e428fdf70e1359d2e846966cc08f138"
+  },
+  "generatedSha256": {
+    "audit-data.json": "1450be9354252843e21c72081f21f69d63ee52c436b7ad91e9241b16904d51e4"
+  }
+}
