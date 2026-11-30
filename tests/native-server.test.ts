@@ -5,6 +5,7 @@ import { NativeQueue } from '../server/native/queue';
 import { createNativeApp } from '../server/native/app';
 import { sampleJobWindow } from '../server/queue';
 import type { JobInput, StoredJob } from '../server/jobs';
+import { newJob } from '../server/jobs';
 import { emptyResult } from '../server/aig/audit';
 import { readAdminCredential, verifyAdminPassword } from '../server/admin-auth';
 import samples from './fixtures/lm-haiku-outputs.json';
@@ -80,18 +81,60 @@ describe('native six-task scheduler',()=>{
       const text=body.max_tokens===undefined?samples[0]:math?'#### '+math.answer.split('####').at(-1)!.trim():task?.normalize_as==='integer'?'7':task?.normalize_as==='grapheme'?'a':task?.normalize_as==='binary'?({en:'heads',ru:'орёл',zh:'正面',ar:'صورة'} as Record<string,string>)[lang!]:'fixture observation';
       return Response.json({choices:[{message:{content:text},finish_reason:'stop'}],usage:{prompt_tokens:2,completion_tokens:1}});
     });
+    const writes:string[]=[];
+    const prepare=local.prepare.bind(local);
+    vi.spyOn(local,'prepare').mockImplementation(sql=>{
+      const statement=prepare(sql),bind=statement.bind.bind(statement);
+      vi.spyOn(statement,'bind').mockImplementation((...values)=>{
+        if (sql.includes('runs')) for(const value of values) if(typeof value==='string' && value.startsWith('{'))writes.push(value);
+        return bind(...values);
+      });
+      return statement;
+    });
     queue=new NativeQueue(local.binding,sampleJobWindow);const job=input(mode,parallel);await submit(queue,job);
     await expect.poll(async()=>(await stored(job.id)).status,{timeout:20000,interval:25}).toBe('completed');
     const run=await stored(job.id);
     expect(run.completed).toBe(engineCounts[mode]);expect(peak).toBe(parallel?5:1);
     expect(calls).toBe(engineCounts[mode]-(mode==='full'?7:0)+1);expect(dns).toBe(2);
     expect(run.aig?.intelligence).toMatchObject({graded:20,passed:20,score:100});
-    expect(run.sampling?.filter(s=>s.attempt>1)).toMatchObject([{attempt:2}]);
-    expect(run.results.some(result=>result.status==='error')).toBe(false);
+    expect(run.testResults?.find(item=>item.id==='intelligence')).toMatchObject({total:20,passed:20,attempts:21,retried:1,status:'passed'});
+    expect(run.testResults).toHaveLength(mode==='full'?9:6);
+    if(mode==='full')expect(run.testResults?.find(item=>item.id==='signature')).toMatchObject({status:'skipped',skipped:7,errors:0,attempts:0});
+    expect(run.results).toEqual([]);
+    expect(run.sampling).toBeUndefined();
+    expect(run.probes).toBeUndefined();
+    expect(writes.length).toBeGreaterThan(10);
+    for (const snapshot of writes) {
+      expect(snapshot).not.toContain('"response":');
+      expect(snapshot).not.toContain('"prompt":');
+      expect(snapshot).not.toContain(secret);
+      expect(JSON.parse(snapshot).results).toEqual([]);
+    }
   },25000);
 });
 
 describe('native database and existing API',()=>{
+  it('serves a full summarized report without a cookie and keeps mutation endpoints protected',async()=>{
+    const job=newJob(input());job.status='completed';job.queueState='completed';job.completed=3;
+    job.baseUrl='https://fixture.example/relay/v1?token=private-query';
+    job.results=job.probes.map(probe=>({...emptyResult(probe),status:'observed',response:'private-original-answer'}));
+    await local.binding.prepare(`INSERT INTO runs(id,owner_id,provider_name,model,protocol,suite,suite_version,status,data,created_at,updated_at)
+      VALUES(?,'private-owner','Fixture','fixture','auto','quick','fixture','completed',?,?,?)`)
+      .bind(job.id,JSON.stringify(job),job.createdAt,job.updatedAt).run();
+    const runtime=createNativeApp(local,{APP_ENV:'production',APP_LAYOUT:'unified',APP_PROBE_URL:'https://probe.example.com',ADMIN_PASSWORD:password},{});
+    queue=runtime.queue;
+    const url='https://probe.example.com/api/runs/'+job.id;
+    const response=await runtime.fetch(new Request(url,{headers:{origin:'https://probe.example.com'}}));
+    expect(response.status).toBe(200);expect(response.headers.get('set-cookie')).toBeNull();
+    const report=await response.json() as any;
+    expect(report.testResults).toHaveLength(3);expect(report.results).toEqual([]);
+    expect(report.baseUrl).toBe('https://fixture.example/relay');
+    for(const secret of ['private-original-answer','private-owner','private-query'])expect(JSON.stringify(report)).not.toContain(secret);
+    expect(local.sqlite.prepare('SELECT COUNT(*) AS n FROM sessions').get()!.n).toBe(0);
+    const denied=await runtime.fetch(new Request(url+'/cancel',{method:'POST',headers:{origin:'https://probe.example.com','content-type':'application/json'},body:'{}'}));
+    expect(denied.status).toBe(404);
+    expect((await runtime.fetch(new Request('https://probe.example.com/api/admin/overview',{headers:{origin:'https://probe.example.com'}}))).status).toBe(401);
+  });
   it('rolls back an entire failed batch and preserves parameterized values',async()=>{
     await expect(local.binding.batch([local.binding.prepare('INSERT INTO settings VALUES(?,?)').bind('first','quoted \' value'),local.binding.prepare('INSERT INTO missing_table VALUES(1)')])).rejects.toThrow();
     expect(await local.binding.prepare('SELECT * FROM settings WHERE id=?').bind('first').first()).toBeNull();

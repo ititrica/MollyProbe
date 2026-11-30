@@ -1,6 +1,6 @@
 import { t } from "../lib/i18n";
 import { useEffect, useMemo, useState } from "react";
-import { Plus, RefreshCw, Search } from "lucide-react";
+import { RefreshCw, Search } from "lucide-react";
 import { Alert } from "panelui-web/alert";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
@@ -11,7 +11,6 @@ import { Spinner } from "panelui-web/spinner";
 import { Table } from "panelui-web/table";
 import type { LeaderboardEntry } from "../../shared/types";
 import { api } from "../lib/api";
-import { Link } from "react-router-dom";
 
 const sortItems = [
   { value: "match", label: "信任度" },
@@ -48,8 +47,6 @@ export default function Leaderboard() {
     <>
       <div className="page-heading">
         <h1>{t("排行榜")}</h1>
-        <Button size="sm" className="font-semibold" render={<Link to="/probe" />}>
-          <Plus size={15} />{t("提交检测")}</Button>
       </div>
 
       <Card as="section" className="records-card overflow-hidden">

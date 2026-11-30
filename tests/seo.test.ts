@@ -23,6 +23,10 @@ describe('search metadata and crawl responses', () => {
     expect(html).toContain('name="google-site-verification" content="google_test_token"');
     expect(html).toContain('name="msvalidate.01" content="ABCDEF0123456789"');
     expect(html).toContain('property="og:image"');
+    expect(html).toContain('模型指纹通过率');
+    expect(html).toContain('智力通过率');
+    expect(html).not.toContain('请求成功率');
+    expect(html.match(/name="keywords"/g)).toHaveLength(1);
     expect(html).toContain('<h1>排行榜</h1>');
     expect(html).not.toContain('utm_source');
     expect(html).not.toContain('name="robots" content="noindex');
@@ -39,6 +43,9 @@ describe('search metadata and crawl responses', () => {
       expect(html).toContain('"@type":"WebSite"');
       expect(html).toContain('"name":"MollyProbe"');
       expect(html).toContain('<h1>模型一致性检测</h1>');
+      expect(html).toContain('AI 中转站检测：模型指纹与降智检测 - MollyProbe');
+      for (const phrase of ['中转站检测','模型指纹检测','模型降智检测','快速、高级、完整三种模式']) expect(html).toContain(phrase);
+      expect(html.match(/name="keywords"/g)).toHaveLength(1);
     }
     for (const [path, target] of [['/index.html', '/'], ['/leaderboard', '/rank'], ['/full/', '/full'], ['/admin/', '/admin']]) {
       expect(get(path).status).toBe(301);
@@ -52,6 +59,7 @@ describe('search metadata and crawl responses', () => {
     expect(html).toContain(`name="robots" content="${noIndex}"`);
     expect(html).not.toContain('rel="canonical"');
     expect(html).not.toContain('application/ld+json');
+    expect(html).not.toContain('name="keywords"');
     expect(html).not.toContain('private-report-id');
   });
   it('keeps localhost, preview hosts, unconfigured origins and disabled indexing out of search', async () => {

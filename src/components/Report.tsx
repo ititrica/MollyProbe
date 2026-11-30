@@ -1,7 +1,6 @@
 import { t } from "../lib/i18n";
 import { useEffect, useState } from "react";
-import { Download, ChevronDown, Check, CircleHelp } from "lucide-react";
-import { Alert } from "panelui-web/alert";
+import { Download, ChevronDown, CheckCircle2, CircleHelp, XCircle } from "lucide-react";
 import { Badge } from "panelui-web/badge";
 import { Button } from "panelui-web/button";
 import { Card } from "panelui-web/card";
@@ -11,6 +10,8 @@ import { intelligenceNames } from "../../shared/assessment";
 import { jobStates, historyResults } from "../../shared/jobs";
 import type { Run } from "../../shared/types";
 import { date, download, score } from "../lib/api";
+import ReportResults from "./ReportResults";
+import { compactReport } from "../../shared/report-summary";
 
 const verdictNames = {
   match: "支持所选模型",
@@ -31,9 +32,7 @@ export default function Report({
   onUpdate?: (run: Run) => void;
   demo?: boolean;
 }) {
-  const [expanded, setExpanded] = useState<string | null>(null);
   const [allCandidates, setAllCandidates] = useState(false);
-  const [visible, setVisible] = useState(12);
   const fingerprint = run.fingerprint;
   const assessment = run.status === "completed" ? run.assessment : undefined;
   const ranked = run.reviewStatus === "approved" && !!run.assessment && run.mode !== "quick";
@@ -46,15 +45,13 @@ export default function Report({
   );
 
   useEffect(() => {
-    setExpanded(null);
-    setVisible(12);
     setAllCandidates(false);
   }, [run.id]);
 
   function exportReport() {
     download(
       {
-        ...run,
+        ...compactReport(run),
         demo,
         notice:
           isAig ? "Tencent AI-Infra-Guard · Apache-2.0; PAMELA · CC BY 4.0; GSM8K / lm-detector · MIT. Sampling and aggregate policy adapted by MollyProbe." : isEngine ? "LLMprobe-engine · AGPL-3.0. Reference-relative evidence, not identity probability." : isLm ? t("LM Fingerprint Detector · MIT。置信度仅用于参考库内比较。") : t("历史 meow 指纹，PolyForm Noncommercial 1.0.0。"),
@@ -64,15 +61,9 @@ export default function Report({
   }
 
   const verdict = fingerprint?.verdict ?? "insufficient";
-  const verdictTone =
-    verdict === "match"
-      ? "success"
-      : verdict === "mismatch"
-        ? "destructive"
-        : "neutral";
 
   return (
-    <Card as="section" className="mt-6 overflow-hidden">
+    <Card as="section" className="report-card overflow-hidden">
       <Card.Header className="border-b border-border py-4.5">
         <Card.Title as="h2">{run.providerName}</Card.Title>
         <Card.Description className="font-mono text-xs">
@@ -142,10 +133,11 @@ export default function Report({
         {run.aig && <div className="rounded-xl border border-border px-5 py-3 text-sm space-y-3">
           <div className="flex items-baseline justify-between gap-3"><span>GSM8K · 20</span><strong>{run.aig.intelligence.passed} / {run.aig.intelligence.total}</strong></div>
           <p className="text-xs text-muted-foreground">{t("数学推理正确率不等于完整智力评估或官方模型降智证明。")}</p>
-          <details><summary>{t("多语言指纹候选")}</summary><div className="mt-3 space-y-2">
+          <details className="report-disclosure"><summary><span>{t("多语言指纹候选")}</span><span className="report-disclosure-action"><span className="report-disclosure-expand">{t("展开")}</span><span className="report-disclosure-collapse">{t("收起")}</span><ChevronDown size={16}/></span></summary><div className="report-disclosure-content space-y-2">
+            {!run.aig.pamela.ranked.length && <p className="text-xs text-muted-foreground">{t("暂无候选数据")}</p>}
             {run.aig.pamela.ranked.slice(0,5).map(row=><div key={row.model} className="flex justify-between gap-4"><span className="break-all">{row.model}</span><span className="shrink-0 tabular-nums" title={t("平均分布散度")}>{row.divergence.toFixed(4)}</span></div>)}
           </div></details>
-          {([...run.aig.audit.checks,...run.aig.signature.checks].length>0)&&<details><summary>{t("中转审计")}</summary><div className="mt-3 space-y-3">
+          {([...run.aig.audit.checks,...run.aig.signature.checks].length>0)&&<details className="report-disclosure"><summary><span>{t("中转审计")}</span><span className="report-disclosure-action"><span className="report-disclosure-expand">{t("展开")}</span><span className="report-disclosure-collapse">{t("收起")}</span><ChevronDown size={16}/></span></summary><div className="report-disclosure-content space-y-3">
             {[...run.aig.audit.checks,...run.aig.signature.checks].map((check,i)=><div key={i} className="flex items-start justify-between gap-4"><div><span>{check.name}</span><p className="text-xs text-muted-foreground mt-1">{check.detail}</p></div><Badge variant={check.passed===null?'secondary':check.passed?'success':'destructive'}>{t(check.passed===null?'数据不足':check.passed?'通过':'未通过')}</Badge></div>)}
           </div></details>}
         </div>}
@@ -160,11 +152,16 @@ export default function Report({
             <strong>{run.benchmark.low}–{run.benchmark.high} / 100</strong></div>
           <p className="text-xs text-muted-foreground">{t("{0} 项已评分 · {1} 项待评审 · {2} 项行为观察",{0:run.benchmark.graded,1:run.benchmark.ungraded,2:run.benchmark.observed})}</p>
         </div>}
-        <Alert variant="plain" tone={verdictTone}>
-          <Alert.Icon />
-          <Alert.Title>{assessment ? t("模型一致性") + " · " : ""}{(isLm || isEngine || isAig) && fingerprint?.model ? (verdict === "insufficient" ? t("首位候选") : t(verdictNames[verdict])) + " · " + lmClassName(fingerprint.model) : t(verdictNames[verdict])}</Alert.Title>
-          <Alert.Description>{run.evidence}</Alert.Description>
-        </Alert>
+        <section className="report-identity" data-verdict={verdict} aria-label={t("模型一致性")}>
+          <div className="report-identity-heading">
+            <h3>{fingerprint?.model ? lmClassName(fingerprint.model) : run.model}</h3>
+            <span className="report-identity-verdict">
+              {verdict === "match" ? <CheckCircle2 size={17}/> : verdict === "mismatch" ? <XCircle size={17}/> : <CircleHelp size={17}/>}
+              {t(verdictNames[verdict])}
+            </span>
+          </div>
+          <p>{run.evidence}</p>
+        </section>
 
         {usesArrays && !candidates.length && !!fingerprint?.ranking?.length && (
           <p className="text-sm text-muted-foreground">{t("候选排序：")}{fingerprint.ranking.slice(0, 5).map(lmClassName).join(" · ")}</p>
@@ -215,97 +212,7 @@ export default function Report({
           </div>
         )}
 
-        <div className="space-y-3 border-t border-border pt-6">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-foreground">{t("采样记录")}</h3>
-            <span className="font-mono text-xs tabular-nums text-muted-foreground">
-              {run.completed} / {run.total}
-            </span>
-          </div>
-
-          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
-            {run.results.slice(0, visible).map((result, index) => {
-              const observed = ["observed", "passed", "failed"].includes(
-                result.status,
-              );
-              const key = `${result.probeId}-${index}`;
-              const isOpen = expanded === key;
-              return (
-                <div key={key}>
-                  <button
-                    type="button"
-                    className="flex w-full items-center gap-3 bg-card px-4 py-3 text-left transition-colors hover:bg-muted/50"
-                    onClick={() => setExpanded(isOpen ? null : key)}
-                    aria-expanded={isOpen}
-                  >
-                    <span
-                      className={`flex size-6 shrink-0 items-center justify-center rounded-full ${
-                        observed
-                          ? "bg-brand-soft text-brand-ink"
-                          : result.status === "error"
-                            ? "bg-destructive/10 text-destructive"
-                            : "bg-muted text-muted-foreground"
-                      }`}
-                    >
-                      {observed ? (
-                        <Check size={13} />
-                      ) : (
-                        <CircleHelp size={13} />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">
-                      {index + 1}. {result.name}
-                    </span>
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      {result.skipped ? t("不适用") : result.status === "passed" ? t("通过") : result.status === "failed" ? t("未通过") : observed
-                        ? t("已采集")
-                        : result.status === "error"
-                          ? t("请求失败")
-                          : t("响应未知")}
-                    </span>
-                    <span className="hidden min-w-[52px] shrink-0 text-right font-mono text-xs tabular-nums text-muted-foreground sm:inline">
-                      {(result.latencyMs / 1000).toFixed(2)} s
-                    </span>
-                    <ChevronDown
-                      size={15}
-                      className={`shrink-0 text-muted-foreground transition-transform duration-200 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="space-y-3 border-t border-border/70 bg-muted/35 px-4 py-4 sm:pl-13">
-                      <div>
-                        <span className="text-xs font-medium text-muted-foreground">{t("响应")}</span>
-                        <pre className="mt-1.5 max-h-72 overflow-auto rounded-lg border border-border bg-card p-3 text-xs leading-relaxed text-foreground">
-                          {result.error || result.response || t("未收到可读文本")}
-                        </pre>
-                        {result.comparison && <p className="mt-2 text-xs text-muted-foreground">{result.comparison}</p>}
-                      </div>
-                      <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
-                        <span>{t("采样单元：")}{result.cellId || result.probeId}</span>
-                        <span>{t("返回模型：")}{result.reportedModel || t("未提供")}</span>
-                        <span>
-                          Token：{result.inputTokens ?? t("未知")} /{" "}
-                          {result.outputTokens ?? t("未知")}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {run.results.length > visible && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setVisible(visible + 24)}
-            >{t("加载更多（剩余")}{run.results.length - visible}{t("条）")}</Button>
-          )}
-        </div>
+        <ReportResults run={run}/>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-border pt-4 text-xs text-muted-foreground">
           <span>{date(run.createdAt)}{t("（北京时间）")}</span>

@@ -5,6 +5,7 @@ import { LocalDatabase, migrateLocal } from './database';
 import { createNativeApp } from './app';
 import type { Server } from 'node:http';
 import { installPublicNetwork } from './network';
+import { migrateReportStorage } from './report-migration';
 
 const data=process.env.MOLLYPROBE_DATA_DIR||'/data';
 const origin=new URL(process.env.PUBLIC_SITE_URL||'https://probe.example.com').origin;
@@ -13,6 +14,7 @@ if(!Number.isInteger(port)||port<1024||port>65535||!origin.startsWith('https://'
 await mkdir(data,{recursive:true,mode:0o700});
 const db=new LocalDatabase(join(data,'mollyprobe.sqlite'));
 await migrateLocal(db,'drizzle');
+await migrateReportStorage(db,join(data,'backups'));
 if(!db.sqlite.prepare('SELECT id FROM admin_credentials LIMIT 1').get()&&(process.env.ADMIN_PASSWORD?.length??0)<16)throw new Error('Administrator credential missing');
 const types:Record<string,string>={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.ico':'image/x-icon','.txt':'text/plain; charset=utf-8','.json':'application/json','.xml':'application/xml','.woff2':'font/woff2'};
 const assets:Parameters<typeof createNativeApp>[2]={};

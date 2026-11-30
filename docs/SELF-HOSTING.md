@@ -38,4 +38,8 @@ docker compose -f compose.server.yaml up -d --build
 
 更新前备份，保留上一镜像以便回滚；不要删除数据目录。生产备份使用 SQLite backup API 或停容器后复制数据库，不能在 WAL 活跃时只复制主文件。
 
+报告汇总版本首次启动时会在 `data/backups/before-report-summary-*.sqlite` 保存一致性备份，再把历史记录转换为检测项目汇总。原分数、结论、版本、时间及统计收据保留，逐次原始回答和题面不再保存于运行数据库。备份包含迁移前数据，按私有备份保管。新检测的原始回答只用于内存评分，报告与 JSON 导出均只提供汇总结果；报告读取无需 Cookie，取消和审核权限保持独立。
+
+本地开发库在检测全部结束后可使用 `node scripts/compact-reports.mjs /absolute/path/to/database.sqlite /absolute/path/to/backups` 完成相同备份与转换。该命令不会重新请求模型或重新评分。
+
 迁移域名时先验证源站 HTTPS、后台登录、检测队列、记录和榜单，再解除原 Worker 的专用域名并更新该域名 DNS。保留旧 D1 和 Worker 作为迁移备份，不修改同域其他站点。

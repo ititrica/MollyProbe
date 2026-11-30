@@ -1,4 +1,5 @@
 import { t, getLocale } from "../lib/i18n";
+import ReportResults from "../components/ReportResults";
 import { detectionNames } from "../../shared/jobs";
 import { useEffect, useState, type FormEvent } from "react";
 import { Alert } from "panelui-web/alert";
@@ -861,50 +862,7 @@ export default function Admin() {
                     {report.baselineName ?? t("未使用公开基准")}
                   </dd>
                 </dl>
-                <div className="space-y-2">
-                  {report.results.map((result, index) => (
-                    <details
-                      key={`${result.probeId}-${index}`}
-                      className="group rounded-xl border border-border bg-card p-3"
-                    >
-                      <summary className="flex items-center gap-2.5 text-xs font-medium">
-                        <span
-                          className={
-                            result.status === "error"
-                              ? "text-destructive"
-                              : result.status === "unknown"
-                                ? "text-warning"
-                                : "text-brand-ink"
-                          }
-                        >
-                          {result.status === "error"
-                            ? t("请求失败")
-                            : result.status === "unknown"
-                              ? t("状态未知")
-                              : t("已采集")}
-                        </span>
-                        <span className="flex-1 truncate text-foreground">
-                          {result.name}
-                        </span>
-                        <ChevronDown
-                          size={14}
-                          className="shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
-                        />
-                      </summary>
-                      <div className="mt-3 space-y-2.5 border-t border-border/70 pt-3 text-xs">
-                        <p className="text-muted-foreground tabular-nums">
-                          {result.latencyMs}{t("ms · 返回模型：")}{result.reportedModel ?? t("未提供")}
-                        </p>
-                        <div>
-                          <p className="mb-1 font-medium text-foreground">{t("模型响应")}</p>
-                          <pre className="rounded-lg border border-border bg-muted/50 p-3 text-xs leading-relaxed text-foreground">
-                            {result.response || result.error || t("无文本响应")}
-                          </pre>
-                        </div>
-                      </div>
-                    </details>
-                  ))}
-                </div>
+                <ReportResults run={report}/>
                 {report.reviewStatus !== "private" && (
                   <Field name="review-note">
                     <Field.Label>{t("审核说明")}</Field.Label>

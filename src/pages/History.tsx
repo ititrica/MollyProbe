@@ -7,10 +7,10 @@ import { Button } from 'panelui-web/button';
 import { Card } from 'panelui-web/card';
 import { Input } from 'panelui-web/input';
 import { Table } from 'panelui-web/table';
-import { Search } from 'lucide-react';
+import { ArrowLeft, Search } from 'lucide-react';
 import type { Run } from '../../shared/types';
 import { detectionNames, jobStates, historyResults, type HistoryEntry } from '../../shared/jobs';
-import { api, ApiError, date } from '../lib/api';
+import { api, date } from '../lib/api';
 import Report from '../components/Report';
 
 function ResultBadge({record}: {record: HistoryEntry}) {
@@ -27,7 +27,6 @@ export default function History() {
   const navigate = useNavigate();
   const [records, setRecords] = useState<HistoryEntry[]>([]);
   const [run, setRun] = useState<Run>();
-  const [publicRecord, setPublicRecord] = useState<HistoryEntry>();
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -36,27 +35,16 @@ export default function History() {
     let timer: ReturnType<typeof setTimeout>;
     setLoading(true);
     setRun(undefined);
-    setPublicRecord(undefined);
     setError('');
     async function refresh() {
       let again = true;
       try {
         const options = {signal:controller.signal};
         if (id) {
-          try {
-            const report = await api<Run>('/api/runs/' + id, options);
-            if (controller.signal.aborted) return;
-            setRun(report);
-            again = report.queueState === 'queued' || report.queueState === 'running';
-          } catch (failure) {
-            if (!(failure instanceof ApiError) || failure.status !== 404) throw failure;
-            const data = await api<{records:HistoryEntry[]}>('/api/history', options);
-            if (controller.signal.aborted) return;
-            const record = data.records.find(record => record.id === id);
-            if (!record) throw failure;
-            setPublicRecord(record);
-            again = record.state === 'queued' || record.state === 'running';
-          }
+          const report = await api<Run>('/api/runs/' + id, options);
+          if (controller.signal.aborted) return;
+          setRun(report);
+          again = ['queued','running','pausing'].includes(report.queueState ?? '');
         } else {
           const data = await api<{records:HistoryEntry[]}>('/api/history',options);
           if (controller.signal.aborted) return;
@@ -79,32 +67,23 @@ export default function History() {
   return <>
     <div className="page-heading">
       <h1>{id ? t("检测报告") : t("检测记录")}</h1>
-      <Button size="sm" variant="outline" render={<Link to={id ? '/history' : '/probe'} />}>{id ? t("全部记录") : t("新建检测")}</Button>
     </div>
     {error && <Alert className="mb-4" tone="destructive"><Alert.Icon/><Alert.Description>{t(error)}</Alert.Description></Alert>}
     {id ? (run?.id === id ? <>
-      {run.mode && <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground" role="status">
+      <div className="report-toolbar">
+      {run.mode && <div className="report-progress" role="status">
         <span>{t(detectionNames[run.mode])}</span>
         <Badge variant={run.queueState === 'failed' ? 'destructive' : 'secondary'}>{t(jobStates[run.queueState!])}</Badge>
         <span>{run.completed} / {run.total}{t("项")}</span>
       </div>}
+      <Button size="sm" className="report-back" render={<Link to="/history" />}><ArrowLeft size={14}/>{t('返回')}</Button>
+      </div>
       {run.queueError && <Alert className="mt-4" tone="destructive"><Alert.Icon/><Alert.Description>{run.queueError}</Alert.Description></Alert>}
-      {(run.completed > 0 || !run.mode) && <Report run={run} onUpdate={setRun}/>}
-    </> : publicRecord?.id === id ? (
-      <Card as="section" className="public-record">
-        <Card.Header>
-          <Card.Title>{t("检测结果")}</Card.Title>
-          <Card.Action><ResultBadge record={publicRecord}/></Card.Action>
-        </Card.Header>
-        <Card.Content>
-          <dl className="public-record-fields">
-            <dt>{t("中转站地址")}</dt><dd>{publicRecord.address}</dd>
-            <dt>{t("模型")}</dt><dd>{publicRecord.model}</dd>
-            <dt>{t("时间")}</dt><dd><time dateTime={publicRecord.time}>{date(publicRecord.time)}</time></dd>
-          </dl>
-        </Card.Content>
-      </Card>
-    ) : loading && <p role="status">{t("加载中…")}</p>) : (
+      <Report run={run}/>
+    </> : <>
+      <div className="report-toolbar"><Button size="sm" className="report-back" render={<Link to="/history" />}><ArrowLeft size={14}/>{t('返回')}</Button></div>
+      {loading && <p role="status">{t("加载中…")}</p>}
+    </>) : (
       <Card as="section" className="records-card overflow-hidden">
         <div className="records-toolbar flex flex-wrap items-center justify-between py-4">
           <Input.Group className="w-full sm:max-w-[300px]">

@@ -17,9 +17,13 @@ export function rankingOutcome(run: Run) {
   return combineCoreResults(run.assessment.identity,run.assessment.intelligence);
 }
 
-export function requestCounts(runs: Pick<Run, 'results' | 'sampling'>[]) {
+export function requestCounts(runs: Pick<Run, 'results' | 'sampling' | 'testResults'>[]) {
   let attempts = 0, successful = 0;
   for (const run of runs) {
+    if (run.testResults) {
+      for (const result of run.testResults) { attempts += result.attempts; successful += result.successful; }
+      continue;
+    }
     for (const [index, result] of run.results.entries()) {
       if(result.skipped)continue;
       attempts += Math.max(1, run.sampling?.[index]?.attempt ?? 1);
@@ -99,7 +103,7 @@ export async function leaderboard(db: D1Database): Promise<LeaderboardEntry[]> {
 }
 
 /** Request success is separate from whether the model passed a detection check. */
-export function sampleSuccessRate(runs: Pick<Run, 'results' | 'sampling'>[]): number | null {
+export function sampleSuccessRate(runs: Pick<Run, 'results' | 'sampling' | 'testResults'>[]): number | null {
   const { attempts, successful } = requestCounts(runs);
   return attempts ? 100 * successful / attempts : null;
 }

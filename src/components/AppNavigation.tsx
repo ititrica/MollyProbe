@@ -1,11 +1,12 @@
 import { t } from "../lib/i18n";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu as MenuIcon } from "lucide-react";
 import { Button } from "panelui-web/button";
 import { Menu } from "panelui-web/menu";
 import { NavigationMenu } from "panelui-web/navigation-menu";
 import { useCompactNavigation } from "../lib/useCompactNavigation";
+import NavigationHighlight from "./NavigationHighlight";
 
 const destinations = [
   { path: "/probe", label: "模型一致性检测" },
@@ -15,28 +16,9 @@ const destinations = [
 ] as const;
 
 function DesktopNavigation({current}: {current: string}) {
-  const pill = useRef<HTMLLIElement>(null);
-  useLayoutEffect(() => {
-    const marker = pill.current;
-    const list = marker?.parentElement;
-    const link = list?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!marker || !list || !link) return;
-    const measure = () => {
-      const box = link.getBoundingClientRect();
-      marker.style.setProperty("--pill-x", (box.left - list.getBoundingClientRect().left + list.scrollLeft) + "px");
-      marker.style.setProperty("--pill-width", box.width + "px");
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(list);
-    observer.observe(link);
-    return () => observer.disconnect();
-  },[current]);
-
   return <NavigationMenu variant="island" className="site-navigation" barClassName="h-auto p-1" aria-label={t("主导航")}>
     <NavigationMenu.List>
-      <li ref={pill} aria-hidden="true" role="presentation" className="nav-current-pill"
-        hidden={!destinations.some(item => item.path === current)}/>
+      <NavigationHighlight current={current}/>
       {destinations.map(({path,label}) => <NavigationMenu.Item key={path}>
         <NavigationMenu.Link active={path === current} aria-current={path === current ? "page" : undefined}
           render={<Link to={path}/>}>{t(label)}</NavigationMenu.Link>

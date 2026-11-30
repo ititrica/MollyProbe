@@ -11,12 +11,27 @@ export interface SeoConfig {
   googleVerification?: string;
   bingVerification?: string;
 }
-export const siteDescription = 'MollyProbe 提供 AI 模型一致性检测，支持快速与完整模式，并提供公开检测记录与中转站排行榜，依据公开指纹库和原始测试数据比较模型表现。';
+export const siteDescription = 'MollyProbe 是 AI 中转站检测工具，提供模型指纹检测、模型一致性检测与模型降智检测参考。支持快速、高级、完整三种模式，通过公开指纹库和数学推理测试评估模型身份与能力表现，并提供公开检测报告和 AI 中转站排行榜。';
 const publicPages = {
-  '/status': { heading: 'Status', title: 'AI 厂商服务状态 - MollyProbe', description: '汇总国内外主要 AI 厂商官方发布的 API、网页聊天和开发工具服务状态，展示采集时间及数据来源。' },
-  '/': { heading: '模型一致性检测', title: '模型一致性检测 - MollyProbe', description: siteDescription },
-  '/history': { heading: '检测记录', title: '公开检测记录 - MollyProbe', description: '查看 MollyProbe 最近 500 条公开检测记录，包括中转站地址、请求模型、识别结果和检测时间。' },
-  '/rank': { heading: '排行榜', title: 'AI 中转站排行榜 - MollyProbe', description: '依据已审核的原始测试数据比较 AI 中转站的信任度与请求成功率。本站不接受付费上榜。' },
+  '/status': {
+    heading: 'Status', title: 'AI 厂商服务状态 - MollyProbe',
+    description: '查询主要 AI 厂商官方服务状态，了解 AI API、网页聊天与开发工具的可用性和故障情况，查看实际采集时间及官方数据来源。',
+    keywords: ['AI 服务状态', 'AI API 可用性', 'AI API 故障', 'OpenAI 服务状态', 'Claude 服务状态', 'Gemini 服务状态', 'MollyProbe'],
+  },
+  '/': {
+    heading: '模型一致性检测', title: 'AI 中转站检测：模型指纹与降智检测 - MollyProbe', description: siteDescription,
+    keywords: ['中转站检测', 'AI 中转站检测', '模型指纹检测', '模型降智检测', '模型一致性检测', '模型身份检测', 'AI 中转站排行榜', 'MollyProbe'],
+  },
+  '/history': {
+    heading: '检测记录', title: '中转站检测记录与模型检测报告 - MollyProbe',
+    description: '查看 MollyProbe 最近 500 条公开中转站检测记录与模型检测报告，查询模型指纹检测、身份一致性、数学推理测试的结论及项目汇总，了解模型降智检测参考和检测时间。',
+    keywords: ['中转站检测记录', '模型检测报告', '模型指纹检测结果', '模型降智检测结果', '模型一致性检测', 'MollyProbe'],
+  },
+  '/rank': {
+    heading: '排行榜', title: 'AI 中转站排行榜 - MollyProbe',
+    description: '依据真实检测结果汇总 AI 中转站排行榜，查看模型指纹通过率、智力通过率与有效检测次数，辅助比较中转 API 的模型身份一致性和推理表现。',
+    keywords: ['AI 中转站排行榜', '中转站排名', '中转站检测', '模型指纹通过率', '模型智力通过率', 'AI API 评测', 'MollyProbe'],
+  },
 } as const;
 export const sitemapPaths = ['/', '/history', '/rank', '/status'];
 const aliases: Record<string, string> = { '/probe': '/', '/full': '/', '/leaderboard': '/rank', '/index.html': '/' };
@@ -61,6 +76,7 @@ export function pageSeo(pathname: string, config: SeoConfig) {
     heading,
     title: page?.title ?? `${heading} - MollyProbe`,
     description: page?.description ?? (admin ? 'MollyProbe 管理后台。' : report ? 'MollyProbe 检测报告。' : '此页面不存在。'),
+    keywords: page?.keywords ?? [],
     status: page || admin || report ? 200 : 404,
     public: !!page,
     canonical,
@@ -69,7 +85,7 @@ export function pageSeo(pathname: string, config: SeoConfig) {
       '@context': 'https://schema.org',
       '@graph': [
         ...(canonicalPath === '/' ? [{ '@type': 'WebSite', '@id': config.siteUrl + '/#website', name: 'MollyProbe', url: config.siteUrl + '/', description: siteDescription, inLanguage: 'zh-CN' }] : []),
-        { '@type': 'WebPage', '@id': canonical + '#webpage', url: canonical, name: page.title, description: page.description, inLanguage: 'zh-CN', isPartOf: { '@id': config.siteUrl + '/#website' } },
+        { '@type': 'WebPage', '@id': canonical + '#webpage', url: canonical, name: page.title, description: page.description, keywords: page.keywords.join(', '), inLanguage: 'zh-CN', isPartOf: { '@id': config.siteUrl + '/#website' } },
       ],
     } : null,
   };
@@ -87,6 +103,7 @@ export function renderPageHead(pathname: string, config: SeoConfig): string {
     meta('og:title', page.title, true), meta('og:description', page.description, true),
     meta('twitter:card', 'summary'), meta('twitter:title', page.title), meta('twitter:description', page.description),
   ];
+  if (page.keywords.length) tags.push(meta('keywords', page.keywords.join(', ')));
   if (page.canonical) tags.push(`<link data-mp-seo rel="canonical" href="${escapeHtml(page.canonical)}">`, meta('og:url', page.canonical, true));
   if (config.siteUrl && page.public) {
     const image = config.siteUrl + '/branding/mollyprobe.webp';

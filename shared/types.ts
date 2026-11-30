@@ -42,6 +42,8 @@ export interface SampleProgress {
   expected?: number;
 }
 export interface Run {
+  reportStorageVersion?: 1;
+  testResults?: import('./report-summary').TestResult[];
   aig?: import('./aig').AigSummary;
   assessment?: import('./assessment').DetectionAssessment;
   parallel?: boolean;
@@ -65,7 +67,7 @@ export interface Run {
   averageLatencyMs: number | null; inputTokens: number | null; outputTokens: number | null;
   modelMatch: boolean | null; evidence: string; locked: boolean;
 }
-export type RunProgress = Pick<Run, 'model' | 'completed' | 'completedAt' | 'total' | 'queueState' | 'queueError' | 'sampling' | 'parallel' | 'assessment'> & {
+export type RunProgress = Pick<Run, 'model' | 'completed' | 'completedAt' | 'total' | 'queueState' | 'queueError' | 'sampling' | 'parallel' | 'assessment' | 'testResults'> & {
   fingerprint?: Pick<FingerprintSummary, 'verdict' | 'model' | 'claimed_model' | 'valid_samples'>;
 };
 export interface Baseline {

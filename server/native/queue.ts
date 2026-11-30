@@ -3,6 +3,7 @@ import { sampleJobWindow } from '../queue';
 import { automaticReviewStatements } from '../leaderboard';
 import { AppError } from '../security';
 import type { SignatureContext } from '../aig/signature';
+import { compactReport } from '../../shared/report-summary';
 
 export const maxActiveJobs=6;
 type Active={job:StoredJob;controller:AbortController;done:Promise<void>};
@@ -17,6 +18,7 @@ function stop(job:StoredJob,error?:string) {
 /** Single-process, six-task FIFO executor. Keys/signatures never enter SQLite. */
 export class NativeQueue {
   private readonly keys=new Map<string,string>();
+  private readonly jobs=new Map<string,StoredJob>();
   private readonly active=new Map<string,Active>();
   private pumping:Promise<void>|undefined;
   private requested=false;
@@ -38,7 +40,7 @@ export class NativeQueue {
     const job=newJob(input);
     try {
       await this.db.prepare(`INSERT INTO runs(id,owner_id,provider_name,model,protocol,suite,suite_version,status,review_status,data,created_at,updated_at,queue_mode)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(job.id,owner,job.providerName,job.model,job.protocol,job.suite,job.suiteVersion,job.status,job.reviewStatus,JSON.stringify(job),job.createdAt,job.updatedAt,job.mode).run();
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(job.id,owner,job.providerName,job.model,job.protocol,job.suite,job.suiteVersion,job.status,job.reviewStatus,JSON.stringify(compactReport(job)),job.createdAt,job.updatedAt,job.mode).run();
     } catch(error) {
       if(String(error).includes('queue full'))return new Response(null,{status:429});
       // Concurrent duplicate submission may have inserted while this one awaited.
@@ -47,6 +49,7 @@ export class NativeQueue {
       throw error;
     }
     this.keys.set(job.id,input.apiKey);
+    this.jobs.set(job.id,job);
     this.schedule();
     return Response.json({id:job.id},{status:202});
   }
@@ -60,16 +63,17 @@ export class NativeQueue {
     while(!this.closed&&this.active.size<maxActiveJobs) {
       const row=await this.db.prepare("SELECT data FROM runs WHERE queue_mode IS NOT NULL AND status='ready' ORDER BY created_at,rowid LIMIT 1").first<{data:string}>();
       if(!row)break;
-      const job:StoredJob=JSON.parse(row.data),key=this.keys.get(job.id);
+      const saved:StoredJob=JSON.parse(row.data),job=this.jobs.get(saved.id),key=this.keys.get(saved.id);
+      if(!job)break;
       if(!key)break; // The submitting request has not installed its in-memory key yet.
       const controller=new AbortController(),lock=crypto.randomUUID();
       job.status='running';job.queueState='running';
       const active:Active={job,controller,done:Promise.resolve()};
       this.active.set(job.id,active);
-      const claimed=await this.db.prepare("UPDATE runs SET status='running',data=?,lock_token=?,lock_at=? WHERE id=? AND status='ready'").bind(JSON.stringify(job),lock,Date.now(),job.id).run();
+      const claimed=await this.db.prepare("UPDATE runs SET status='running',data=?,lock_token=?,lock_at=? WHERE id=? AND status='ready'").bind(JSON.stringify(compactReport(job)),lock,Date.now(),job.id).run();
       if(!claimed.meta.changes){this.active.delete(job.id);continue;}
       active.done=this.execute(active,key,lock).catch(()=>{this.faulted=true;console.error('MollyProbe task persistence failed');}).finally(()=>{
-        this.keys.delete(job.id);this.active.delete(job.id);
+        this.keys.delete(job.id);this.jobs.delete(job.id);this.active.delete(job.id);
         // A finished task opens exactly one slot; waiting jobs keep FIFO order.
         setTimeout(()=>this.schedule(),0);
       });
@@ -99,7 +103,7 @@ export class NativeQueue {
     job.updatedAt=new Date().toISOString();
     return this.db.batch([
       this.db.prepare('UPDATE runs SET status=?,protocol=?,data=?,updated_at=?,lock_token=?,lock_at=? WHERE id=?')
-        .bind(job.status,job.protocol,JSON.stringify(job),job.updatedAt,lock??null,lock?Date.now():null,job.id),
+        .bind(job.status,job.protocol,JSON.stringify(compactReport(job)),job.updatedAt,lock??null,lock?Date.now():null,job.id),
       ...automaticReviewStatements(this.db,job),
     ]);
   }
@@ -109,8 +113,8 @@ export class NativeQueue {
     const active=this.active.get(id);
     if(active){active.job.queueState='pausing';active.controller.abort();}
     else {
-      const job:StoredJob=JSON.parse(row.data);
-      if(!['completed','cancelled'].includes(job.status)){stop(job);await this.persist(job);this.keys.delete(id);this.schedule();}
+      const job:StoredJob=this.jobs.get(id)??JSON.parse(row.data);
+      if(!['completed','cancelled'].includes(job.status)){stop(job);await this.persist(job);this.keys.delete(id);this.jobs.delete(id);this.schedule();}
     }
     return Response.json({id},{status:202});
   }
@@ -121,5 +125,6 @@ export class NativeQueue {
     await Promise.all([...this.active.values()].map(work=>work.done));
     await this.recover();
     this.keys.clear();
+    this.jobs.clear();
   }
 }

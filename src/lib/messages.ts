@@ -1,5 +1,12 @@
 /** UI copy only. Provider names, model outputs, prompts and user presets stay intact. */
 export const messages: Record<string, readonly [string,string]> = {
+"返回":["Back","戻る"],
+"展开":["Expand","開く"],
+"收起":["Collapse","閉じる"],
+"暂无候选数据":["No candidate data","候補データなし"],
+"{0} 个检测项目":["{0} test items","検査項目 {0} 件"],
+"完成 {0}/{1} 次采样":["{0}/{1} samples completed","{0}/{1} 件のサンプリング完了"],
+"{0} 项通过":["{0} passed","{0} 件合格"],
 "修改密码":["Change password","パスワード変更"],
 "当前密码":["Current password","現在のパスワード"],
 "新密码":["New password","新しいパスワード"],

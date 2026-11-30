@@ -8,7 +8,8 @@ import { lmPackage, lmPlan, lmScore, bankId, restoreLmComparison } from './lm-ba
 import { discoverModels, sampleLm } from './lm-provider';
 export { ProbeQueue } from './queue';
 export { StatusCollector } from './status/collector';
-import { publicHistory, restoreJobMode } from './jobs';
+import { publicHistory, publicAddress, restoreJobMode } from './jobs';
+import { compactReport, reportProgressSamples } from '../shared/report-summary';
 import { engineCounts, engineVersion } from './engine-plan';
 import { automaticReviewStatements, leaderboard, rankingOutcome, refreshReview } from './leaderboard';
 import { changeAdminPasswordStatements, createAdminCredential, readAdminCredential, verifyAdminPassword } from './admin-auth';
@@ -68,9 +69,10 @@ function readStoredRun(row: RunRow): StoredRun {
 }
 function present(row: RunRow): Run {
   const data = readStoredRun(row);
-  const { probes: _probes, baselineResults: _baselineResults, ...result } = data;
-  return { ...result, locked: !!row.lock_token };
+  return { ...compactReport(data), baseUrl: publicAddress(data.baseUrl), locked: !!row.lock_token };
 }
+// Compatibility stepping keeps its evidence in memory, just like queued tasks.
+const legacyRuns = new Map<string, StoredRun>();
 async function ownedRun(c: any, allowAdminRead = false): Promise<RunRow> {
   const row = await c.env.DB.prepare('SELECT id, owner_id, data, lock_token, lock_at FROM runs WHERE id=?').bind(c.req.param('id')).first() as RunRow | null;
   if (!row || (row.owner_id !== c.get('identity').ownerId && !(allowAdminRead && c.get('identity').isAdmin))) throw new AppError('未找到该检测记录。', 404);
@@ -79,7 +81,7 @@ async function ownedRun(c: any, allowAdminRead = false): Promise<RunRow> {
 async function saveRun(db: D1Database, run: StoredRun, lockToken?: string) {
   run.updatedAt = now();
   const sql = `UPDATE runs SET data=?, protocol=?, status=?, review_status=?, updated_at=?, lock_token=NULL, lock_at=NULL WHERE id=?${lockToken ? ' AND lock_token=?' : ' AND lock_token IS NULL'}`;
-  const args = [JSON.stringify(run), run.protocol, run.status, run.reviewStatus, run.updatedAt, run.id, ...(lockToken ? [lockToken] : [])];
+  const args = [JSON.stringify(compactReport(run)), run.protocol, run.status, run.reviewStatus, run.updatedAt, run.id, ...(lockToken ? [lockToken] : [])];
   const [result] = await db.batch([db.prepare(sql).bind(...args), ...automaticReviewStatements(db, run)]);
   if (!result.meta.changes) throw new AppError('记录状态已变化，请刷新后重试。', 409);
   if (run.status === 'completed') await refreshReview(db, run);
@@ -101,7 +103,7 @@ app.use('/api/*', async (c, next) => {
   if (c.req.path === '/api/application') return c.json(applicationConfig(c.req.raw, c.env, surfaceContext.surface));
   if (!c.env.DB) throw new AppError('数据库尚未配置，请完成初始化。', 503);
   if (Number(c.req.header('content-length') || 0) > 65536) throw new AppError('请求内容过大。', 413);
-  if (surfaceContext.surface === 'rank' || ['/api/config','/api/packages','/api/history','/api/job-modes','/api/status'].includes(c.req.path)) {
+  if (surfaceContext.surface === 'rank' || ['/api/config','/api/packages','/api/history','/api/job-modes','/api/status'].includes(c.req.path) || c.req.method === 'GET' && /^\/api\/runs\/[^/]+$/.test(c.req.path)) {
     c.set('identity', { sessionId: '', ownerId: 'public:rank', isAdmin: false, identity: 'guest' });
     await next();
     return;
@@ -205,12 +207,15 @@ app.get('/api/runs', async c => {
   return c.json({ runs: results.map(present) });
 });
 app.get('/api/runs/:id', async c => {
-  const run = present(await ownedRun(c, true));
+  const row = await c.env.DB.prepare('SELECT id,owner_id,data,lock_token,lock_at FROM runs WHERE id=?').bind(c.req.param('id')).first<RunRow>();
+  if (!row) throw new AppError('未找到该检测记录。', 404);
+  const run = present(row);
   c.header('Cache-Control', 'private, no-store');
   if (c.req.query('view') !== 'progress') return c.json(run);
   const progress: RunProgress = {
     model: run.model, completed: run.completed, completedAt: run.completedAt, total: run.total,
-    queueState: run.queueState, queueError: run.queueError, sampling: run.sampling, parallel: run.parallel,
+    queueState: run.queueState, queueError: run.queueError, sampling: reportProgressSamples(run), parallel: run.parallel,
+    testResults: run.testResults,
     assessment: run.assessment,
     fingerprint: run.fingerprint && {verdict: run.fingerprint.verdict, model: run.fingerprint.model, claimed_model: run.fingerprint.claimed_model, valid_samples: run.fingerprint.valid_samples},
   };
@@ -220,9 +225,11 @@ app.post('/api/runs/:id/step', async c => {
   const { apiKey } = z.object({ apiKey: apiKeySchema }).parse(await jsonBody(c));
   await limit(c.env.DB, `step:${c.get('identity').ownerId}`, 500, 3600);
   const row = await ownedRun(c);
-  const run = readStoredRun(row);
+  const run = legacyRuns.get(row.id) ?? readStoredRun(row);
   if (run.mode) throw new AppError('排队任务由后端运行。', 409);
   if (run.status === 'completed' || run.status === 'cancelled') return c.json(present(row));
+  if (!run.probes?.length) throw new AppError('历史检测已改为汇总报告，请重新发起检测。', 422);
+  legacyRuns.set(run.id,run);
   if (row.lock_token) {
     if (row.lock_at && Date.now() - row.lock_at > 600000) {
       const probe = run.probes[run.completed];
@@ -255,6 +262,7 @@ app.post('/api/runs/:id/step', async c => {
     if (run.status === 'completed') run.completedAt = now();
     updateMetrics(run);
     await saveRun(c.env.DB, run, lock);
+    if (run.status === 'completed') legacyRuns.delete(run.id);
     return c.json(present({ ...row, data: JSON.stringify(run), lock_token: null }));
   } catch (error) {
     // Once an upstream request produced a result, keep the lease if persistence failed.
@@ -264,7 +272,7 @@ app.post('/api/runs/:id/step', async c => {
   }
 });
 app.post('/api/runs/:id/cancel', async c => {
-  const row = await ownedRun(c); const run = readStoredRun(row);
+  const row = await ownedRun(c); const run = legacyRuns.get(row.id) ?? readStoredRun(row);
   if (run.mode) {
     const stub=c.env.JOB_QUEUE.get(c.env.JOB_QUEUE.idFromName('local-probe-queue'));
     const response=await stub.fetch('https://queue.internal/cancel',{method:'POST',body:JSON.stringify({id:run.id,owner:c.get('identity').ownerId})});
@@ -273,6 +281,7 @@ app.post('/api/runs/:id/cancel', async c => {
   }
   if (row.lock_token) throw new AppError('当前请求结束后才能停止检测。', 409);
   if (run.status !== 'completed') { run.status = 'cancelled'; await saveRun(c.env.DB, run); }
+  legacyRuns.delete(run.id);
   return c.json(present({ ...row, data: JSON.stringify(run) }));
 });
 app.post('/api/runs/:id/submit', async c => {
@@ -310,7 +319,7 @@ app.post('/api/admin/runs/:id/review', async c => {
     await c.env.DB.batch([
       c.env.DB.prepare("UPDATE ranking_receipts SET active=0 WHERE run_id=?").bind(run.id),
       c.env.DB.prepare("UPDATE runs SET review_status='rejected',data=?,updated_at=? WHERE id=? AND lock_token IS NULL")
-        .bind(JSON.stringify(run),run.updatedAt,run.id),
+        .bind(JSON.stringify(compactReport(run)),run.updatedAt,run.id),
     ]);
   }
   await audit(c, `review.${decision}`, run.id);

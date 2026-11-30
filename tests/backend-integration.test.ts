@@ -165,7 +165,7 @@ beforeAll(async()=>{
 },30000);
 afterAll(async()=>{await mf?.dispose();if(temp)await rm(temp,{recursive:true,force:true});});
 
-describe('D1-backed private evidence and administrator workflow',()=>{
+describe('D1-backed public reports and protected administrator workflow',()=>{
   it('uses a secure guest cookie, protects mutations and ignores spoofed identity headers',async()=>{
     const response=await mf.dispatchFetch('https://localhost/api/session');
     expect(response.headers.get('set-cookie')).toContain('HttpOnly');expect(response.headers.get('set-cookie')).toContain('Secure');expect(response.headers.get('set-cookie')).toContain('SameSite=Strict');
@@ -198,9 +198,9 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     expect((await request('alice','/api/config')).data.siteName).toBe('My Custom Probe');
     await db.prepare("DELETE FROM settings WHERE id='site'").run();
   });
-  it('does not leak one visitor’s evidence to another visitor',async()=>{
+  it('publishes reports while keeping another visitor from modifying a run',async()=>{
     const run=await seedLegacyRun('alice',connection);expect(run.status).toBe(201);
-    expect((await request('bob',`/api/runs/${run.data.id}`)).status).toBe(404);
+    expect((await request('bob',`/api/runs/${run.data.id}`)).status).toBe(200);
     expect((await request('bob',`/api/runs/${run.data.id}/step`,{apiKey})).status).toBe(404);
     expect((await request('alice',`/api/runs/${run.data.id}/submit`,{})).status).toBe(422);
   });
@@ -217,7 +217,8 @@ describe('D1-backed private evidence and administrator workflow',()=>{
       const step = '/api/runs/' + created.data.id + '/step';
       const start = triedPaths.length;
       const first = await request('negotiation', step, {apiKey});
-      expect(first.data.results[0]).toMatchObject({status:'observed',inputTokens:9,outputTokens:123});
+      expect(first.data.testResults[0]).toMatchObject({status:'observed',completed:1});
+      expect(first.data).toMatchObject({inputTokens:9,outputTokens:123,results:[]});
       expect(first.data.protocol).toBe('responses');
       expect(triedPaths.slice(start)).toEqual(['/v1/messages','/v1/chat/completions','/v1/responses']);
       const second = await request('negotiation', step, {apiKey});
@@ -248,7 +249,8 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     const history = (await request('other','/api/history')).data.records;
     expect(history.find((r:any) => r.id === run.id).result).toBe('match');
     expect((await request('merged',path+'/submit',{})).status).toBe(422);
-    expect((await request('merged',path)).data.results).toEqual(saved.results);
+    expect((await request('merged',path)).data.results).toEqual([]);
+    expect((await db.prepare('SELECT data FROM runs WHERE id=?').bind(run.id).first<{data:string}>())?.data).toBe(JSON.stringify(saved));
   });
   it.each([
     ['match', 'candidate', 3, 'completed', 'match'],
@@ -262,7 +264,7 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     await db.prepare("UPDATE runs SET status='completed',data=? WHERE id=?").bind(JSON.stringify(saved),run.id).run();
     const entries = (await request('history-reader','/api/history')).data.records;
     expect(entries.find((entry:any)=>entry.id===run.id)).toMatchObject({result,state,own:false});
-    expect((await request('history-reader','/api/runs/'+run.id)).status).toBe(404);
+    expect((await request('history-reader','/api/runs/'+run.id)).status).toBe(200);
   });
   it('accepts a manual alias and stops on a rate limit without switching protocol', async () => {
     fixtureMode = 'rate-limit';
@@ -272,8 +274,8 @@ describe('D1-backed private evidence and administrator workflow',()=>{
       expect(created.data.claimedModel).toBeUndefined();
       const start = outbound;
       const step = await request('alias', '/api/runs/' + created.data.id + '/step', {apiKey});
-      expect(step.data.results[0]).toMatchObject({status:'error'});
-      expect(step.data.results[0].error).toContain('429');
+      expect(step.data.testResults[0]).toMatchObject({status:'error',errors:1});
+      expect(step.data.results).toEqual([]);
       expect(outbound - start).toBe(1);
     } finally {
       fixtureMode = 'normal';
@@ -298,7 +300,7 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     const start=outbound;
     const pair=await Promise.all([request('alice',`/api/runs/${id}/step`,{apiKey}),request('alice',`/api/runs/${id}/step`,{apiKey})]);
     expect(pair.map(r=>r.status).sort(),JSON.stringify(pair)).toEqual([200,409]);expect(outbound-start).toBe(1);
-    const run=(await request('alice',`/api/runs/${id}`)).data;expect(run.completed).toBe(1);expect(run.results[0].status).toBe('observed');expect(run.capabilityScore).toBeNull();
+    const run=(await request('alice',`/api/runs/${id}`)).data;expect(run.completed).toBe(1);expect(run.testResults[0].status).toBe('observed');expect(run.capabilityScore).toBeNull();
     const row=await db.prepare('SELECT data FROM runs WHERE id=?').bind(id).first<{data:string}>();expect(row?.data).not.toContain(apiKey);
     const cancelled=await request('alice',`/api/runs/${id}/cancel`,{});expect(cancelled.data.status).toBe('cancelled');
   });
@@ -334,13 +336,14 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     const response=await mf.dispatchFetch('http://localhost/api/session',{headers:{cookie:sessions.get('admin')!,origin:'http://localhost'}});
     expect(response.status).toBe(200);expect((await response.json() as any).isAdmin).toBe(false);
     const own=(await request('alice','/api/runs')).data.runs[0];
-    const privateRead=await mf.dispatchFetch(`http://localhost/api/runs/${own.id}`,{headers:{cookie:sessions.get('admin')!,origin:'http://localhost'}});expect(privateRead.status).toBe(404);
+    const privateRead=await mf.dispatchFetch(`http://localhost/api/runs/${own.id}`,{headers:{cookie:sessions.get('admin')!,origin:'http://localhost'}});expect(privateRead.status).toBe(200);
+    const foreignWrite=await request('bob',`/api/runs/${own.id}/cancel`,{});expect(foreignWrite.status).toBe(404);
   });
   it('does not follow upstream redirects or persist a credential echo',async()=>{
     for(const mode of ['redirect','echo'] as const){
       fixtureMode=mode;const run=(await seedLegacyRun('alice',connection)).data;const start=outbound;
       const result=await request('alice',`/api/runs/${run.id}/step`,{apiKey});
-      expect(result.status).toBe(200);expect(result.data.results[0].status).toBe('error');expect(result.data.fingerprint.valid_samples).toBe(0);expect(outbound-start).toBe(1);
+      expect(result.status).toBe(200);expect(result.data.testResults[0].status).toBe('error');expect(result.data.fingerprint.valid_samples).toBe(0);expect(outbound-start).toBe(1);
       const row=await db.prepare('SELECT data FROM runs WHERE id=?').bind(run.id).first<{data:string}>();expect(row?.data).not.toContain(apiKey);
     }
     fixtureMode='normal';
@@ -349,7 +352,7 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     const run=(await seedLegacyRun('alice',connection)).data;
     await db.prepare('UPDATE runs SET lock_token=?,lock_at=? WHERE id=?').bind('expired-lease',Date.now()-700000,run.id).run();
     const start=outbound;const result=await request('alice',`/api/runs/${run.id}/step`,{apiKey});
-    expect(result.status).toBe(200);expect(result.data.results[0].status).toBe('unknown');expect(result.data.completed).toBe(1);expect(result.data.locked).toBe(false);expect(outbound).toBe(start);
+    expect(result.status).toBe(200);expect(result.data.testResults[0]).toMatchObject({status:'error',errors:1});expect(result.data.completed).toBe(1);expect(result.data.locked).toBe(false);expect(outbound).toBe(start);
   });
   it('checks a stored package version before making any paid request',async()=>{
     const run=(await seedLegacyRun('alice',connection)).data;
@@ -357,7 +360,7 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     await db.prepare('UPDATE runs SET data=? WHERE id=?').bind(JSON.stringify(stored),run.id).run();
     const start=outbound;const result=await request('alice',`/api/runs/${run.id}/step`,{apiKey});expect(result.status).toBe(422);expect(outbound).toBe(start);
   });
-  it('runs FIFO jobs after submission, returns all users’ summaries, and isolates raw reports',async()=>{
+  it('runs FIFO jobs after submission and publishes project summaries without raw reports',async()=>{
     const submit=(user:string,id:string,mode:'quick'|'advanced')=>request(user,mode === 'advanced' ? '/api/runs' : '/api/jobs',{...connection,baseUrl:mode==='quick'?'https://fixture.example/relay/v1':'https://fixture.example/complete/v1',id,apiKey,mode});
     const first=crypto.randomUUID(), second=crypto.randomUUID();
     const start=outbound;
@@ -367,20 +370,20 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     const queued=(await request('queued-b','/api/history')).data.records;
     expect(queued.find((e:any)=>e.id===first)).toMatchObject({address:'https://fixture.example/relay',model:connection.model,own:false});
     expect(queued.find((e:any)=>e.id===second).own).toBe(true);
-    expect((await request('queued-b','/api/runs/'+first)).status).toBe(404);
+    expect((await request('queued-b','/api/runs/'+first)).status).toBe(200);
     expect((await request('queued-b','/api/runs/'+second+'/step',{apiKey})).status).toBe(409);
     // No browser-driven step or poll is needed to process the queue.
     await expect.poll(async()=>(await db.prepare('SELECT status FROM runs WHERE id=?').bind(second).first<{status:string}>())?.status,{timeout:25000,interval:100}).toBe('completed');
     const quick=(await request('queued-a','/api/runs/'+first)).data;
     const progressUrl = '/api/runs/' + first + '?view=progress';
     const progress = await request('queued-a',progressUrl);
-    expect(progress.data).toEqual({parallel:true,sampling:quick.sampling,model:quick.model,completed:3,completedAt:quick.completedAt,total:3,queueState:'completed',fingerprint:{verdict:quick.fingerprint.verdict,model:quick.fingerprint.model,claimed_model:quick.claimedModel,valid_samples:quick.fingerprint.valid_samples}});
-    expect((await request('queued-b',progressUrl)).status).toBe(404);
+    expect(progress.data).toMatchObject({parallel:true,testResults:quick.testResults,model:quick.model,completed:3,completedAt:quick.completedAt,total:3,queueState:'completed',fingerprint:{verdict:quick.fingerprint.verdict,model:quick.fingerprint.model,claimed_model:quick.claimedModel,valid_samples:quick.fingerprint.valid_samples}});
+    expect((await request('queued-b',progressUrl)).status).toBe(200);
     const full=(await request('queued-b','/api/runs/'+second)).data;
     expect(quick).toMatchObject({reviewStatus:'private',queueState:'completed',completed:3,total:3,claimedModel:'gemini-3.8-flash'});
     expect(full).toMatchObject({reviewStatus:'approved',assessment:{intelligence:'pass'},queueState:'completed',completed:engineCounts.advanced,total:engineCounts.advanced,packageId:'Tencent/AI-Infra-Guard/api_checker'});
     expect(quick.completedAt <= full.completedAt).toBe(true);
-    expect(full.results.some((r:any)=>r.probeId.startsWith('llmmap-'))).toBe(false);
+    expect(full.results).toEqual([]);expect(full.testResults).toHaveLength(6);
     expect(outbound-start).toBe(3+engineCounts.advanced+1);
     const feed=(await request('stranger','/api/history')).data.records;
     expect(feed.find((e:any)=>e.id===first).result).toBe(quick.fingerprint.verdict === 'insufficient' ? 'suspected' : quick.fingerprint.verdict);
@@ -398,9 +401,8 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     await expect.poll(async()=>(await db.prepare('SELECT status FROM runs WHERE id=?').bind(id).first<{status:string}>())?.status,{timeout:35000,interval:100}).toBe('completed');
     const run=(await request('complete-user','/api/runs/'+id)).data;
     expect(run).toMatchObject({mode:'full',completed:engineCounts.full,total:engineCounts.full,parallel:true});
-    expect(outbound-start,JSON.stringify(run.sampling.filter((s:any)=>s.attempt>1))).toBe(engineCounts.full-7+1);
-    expect(run.results.find((r:any)=>r.probeId==='gsm8k:0').status).toBe('passed');
-    expect(run.sampling.find((s:any)=>s.name==='推理题 1').attempt).toBe(2);
+    expect(outbound-start).toBe(engineCounts.full-7+1);
+    expect(run.testResults.find((r:any)=>r.id==='intelligence')).toMatchObject({status:'passed',passed:20,attempts:21,retried:1});
     expect(run.aig.intelligence).toMatchObject({passed:20,graded:20,score:100});
     expect(JSON.stringify(run)).not.toContain(apiKey);
   },40000);
@@ -416,12 +418,13 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     const run=(await request(user,'/api/runs/'+id)).data;
     expect(peak).toBe(parallel?5:1);expect(simultaneous).toBe(0);
     expect(run).toMatchObject({parallel,completed:engineCounts[mode],total:engineCounts[mode]});
-    expect(run.results.slice(3).map((r:any)=>r.probeId)).toEqual(enginePlan(mode).slice(3).map(p=>p.id));
-    expect(new Set(run.results.map((r:any)=>r.probeId)).size).toBe(run.total);
+    expect(run.results).toEqual([]);
+    expect(run.testResults).toHaveLength(mode==='full'?9:6);
+    expect(run.testResults.reduce((sum:number,item:any)=>sum+item.completed,0)).toBe(run.total);
     expect(outbound-start).toBe(engineCounts[mode]-(mode==='full'?7:0)+1);
-    expect(run.sampling.filter((s:any)=>s.attempt>1)).toMatchObject([{name:'推理题 1',attempt:2}]);
-    expect(run.sampling.every((s:any)=>['done','skipped'].includes(s.state))).toBe(true);
-    if(mode==='full')expect(run.results.filter((r:any)=>r.probeId.startsWith('aig-signature:')).every((r:any)=>r.skipped)).toBe(true);
+    expect(run.testResults.find((s:any)=>s.id==='intelligence')).toMatchObject({retried:1,attempts:21});
+    expect(run.sampling).toBeUndefined();
+    if(mode==='full')expect(run.testResults.find((r:any)=>r.id==='signature')).toMatchObject({status:'skipped',skipped:7});
   },100000);
   it.each([true,false])('dispatches quick samples with parallel=%s, streams counts, and retries only the failed challenge',async parallel => {
     sampledPrompts.clear(); peak=0; simultaneous=0;
@@ -435,13 +438,11 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     const run=(await request(user,'/api/runs/'+id)).data;
     expect(peak).toBe(parallel ? 3 : 1);
     expect([...sampledPrompts.values()].sort()).toEqual([1,1,3]);
-    expect(run.sampling.map((s:any)=>s.attempt).sort()).toEqual([1,1,3]);
-    expect(run.sampling.every((s:any)=>s.state==='done' && s.received===s.expected)).toBe(true);
-    for (const [i,r] of run.results.entries()) {
-      expect(r.name).toBe(run.sampling[i].name);
-      expect(r.response.split(', ')).toHaveLength(run.sampling[i].expected);
-      expect(r.response.startsWith('12, 34, 56, ')).toBe(true);
-    }
+    expect(run.testResults.map((s:any)=>s.attempts).sort()).toEqual([1,1,3]);
+    expect(run.testResults.every((s:any)=>s.status==='observed' && s.completed===s.total)).toBe(true);
+    expect(run.results).toEqual([]);
+    expect(run.sampling).toBeUndefined();
+    expect(JSON.stringify(run)).not.toContain('12, 34, 56, ');
   },18000);
   it.each([true,false])('pauses real queued and streaming jobs with parallel=%s, retaining only finished samples',async parallel=>{
     sampledPrompts.clear();
@@ -460,8 +461,8 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     await expect.poll(async()=>(await progress()).data.queueState,{timeout:3000,interval:30}).toBe('cancelled');
     const run=(await request(user,'/api/runs/'+id)).data;
     expect(run).toMatchObject({status:'cancelled',completed:1,reviewStatus:'private'});
-    expect(run.results).toHaveLength(1);
-    expect(run.sampling.map((s:any)=>s.state)).toEqual(['done','stopped','stopped']);
+    expect(run.results).toEqual([]);
+    expect(run.testResults.map((s:any)=>s.status)).toEqual(['observed','stopped','stopped']);
     expect((await request(user,'/api/runs/'+queued)).data).toMatchObject({queueState:'cancelled',completed:0});
     expect((await request(user,'/api/runs/'+id+'/cancel',{})).status).toBe(202);
     await new Promise(resolve=>setTimeout(resolve,700));
@@ -489,8 +490,8 @@ describe('D1-backed private evidence and administrator workflow',()=>{
     expect(run.parallel).toBe(true);
     expect([...sampledPrompts.values()].sort()).toEqual([1,1,3]);
     expect(triedPaths.slice(start).filter(path=>path.endsWith('/responses'))).toHaveLength(2);
-    expect(run.sampling.filter((s:any)=>s.state==='done')).toHaveLength(2);
-    expect(run.sampling.find((s:any)=>s.state==='error').attempt).toBe(3);
+    expect(run.testResults.filter((s:any)=>s.status==='observed')).toHaveLength(2);
+    expect(run.testResults.find((s:any)=>s.status==='error').attempts).toBe(3);
     expect(run.fingerprint).toMatchObject({valid_samples:2,verdict:'insufficient'});
   },10000);
   it('settles an interrupted queued job without replaying the paid request and continues with the next job',async()=>{

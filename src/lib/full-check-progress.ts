@@ -27,6 +27,17 @@ export function fullCheckProgress(mode:DetectionMode, run?:RunProgress, starting
 export function stageProgress(stage: import('../../shared/detection-plan').EngineStage, run?:RunProgress):{
   status:StatusMarkStatus; progress?:number;
 } {
+  if (run?.testResults?.length && (!run.sampling?.length || ['completed','cancelled','failed'].includes(run.queueState ?? ''))) {
+    const groups = run?.testResults?.filter(item => item.stage === stage) ?? [];
+    if (groups.length) {
+      const total = groups.reduce((sum, item) => sum + item.total, 0);
+      const completed = groups.reduce((sum, item) => sum + item.completed, 0);
+      const progress = total ? completed / total : 0;
+      if (groups.every(item => item.status === 'skipped')) return {status:'skipped',progress};
+      if (completed === total) return {status:groups.some(item => item.errors) ? 'failed' : 'done',progress};
+      return {status:run?.queueState === 'failed' ? 'failed' : 'cancelled',progress};
+    }
+  }
   const samples=run?.sampling?.filter(s=>s.stage===stage)??[];
   if(!samples.length)return {status:'pending'};
   const settled=samples.filter(s=>s.state==='done'||s.state==='error'||s.state==='skipped').length;

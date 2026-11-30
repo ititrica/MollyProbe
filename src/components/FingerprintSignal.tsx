@@ -125,7 +125,7 @@ export default function FingerprintSignal({ mode, runId, visible, submitting, pa
   const expression = useBloubBehavior({active:working,visible,samples:current?.sampling,reconnecting:readState==="retrying",
     outcome:bloubOutcome(current),finishedAt:noticeStart});
   if (!visible) return null;
-  const failures = samples.filter(s => s.state === "error").length;
+  const failures = current?.testResults?.reduce((sum, item) => sum + item.errors, 0) ?? samples.filter(s => s.state === "error").length;
   const fullCheck = (mode==='quick'?[]:samples).find(s => markStatus[s.state] === "running");
   const stages = modeStages[mode].map(stage => ({stage,...stageProgress(stage,current)}));
   const fingerprint = current?.fingerprint;
