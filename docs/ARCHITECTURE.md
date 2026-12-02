@@ -12,7 +12,7 @@
 - `server/native/report-migration.ts`：首次启动新版本时备份 SQLite，再转换历史记录；不重新评分，不改动统计收据。
 - `server/leaderboard.ts`：有效结果自动审核、同站点/模型/核心结论的 6 小时去重、地址聚合。收据保存模型且独立于历史记录保留期，不再设周期次数上限。
 - `server/status/`：官方状态适配、共享六分钟缓存、有限历史窗口。
-- `drizzle/`：D1 SQLite 迁移，最多保留 500 条检测记录。
+- `drizzle/`：D1 SQLite 迁移，最多保留 150 条检测记录。
 - `scripts/build-worker.mjs`：本地自包含 Worker 与 Cloudflare 静态资源 Worker 两种产物。
 
 执行过但未持久化的采样不自动重复；运行中任务失去内存凭据会失败并提示重提。数字指纹身份、客观能力评分、观察性行为证据分别展示。当前基准与许可见 BENCHMARKS.md、THIRD_PARTY_NOTICES.md。

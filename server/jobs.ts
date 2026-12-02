@@ -58,7 +58,7 @@ export async function publicHistory(db: D1Database, sessionHash: string | null):
     json_extract(data,'$.fingerprint.valid_samples') AS valid, json_extract(data,'$.fingerprint.claimed_model') AS claimed,
     json_extract(data,'$.assessment.overall') AS overall,
     json_extract(data, '$.fingerprint.matches."' || json_extract(data,'$.fingerprint.model') || '"') AS confidence
-    FROM runs ORDER BY created_at DESC, rowid DESC LIMIT 500`).bind(sessionHash,Date.now()).all<{
+    FROM runs ORDER BY created_at DESC, rowid DESC LIMIT 150`).bind(sessionHash,Date.now()).all<{
       id:string; own:number|null; model:string; created_at:string; status:Run['status']; address:string; queueState:JobState|null;
       suite_version:string; valid:number|null; claimed:string|null; confidence:number|null; candidate:string|null; verdict:string|null; overall:HistoryResult|null;
     }>();

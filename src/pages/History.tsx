@@ -90,7 +90,7 @@ export default function History() {
             <Input.Addon><Search size={15}/></Input.Addon>
             <Input aria-label={t("筛选记录")} placeholder={t("筛选地址、模型或结果")} value={search} onChange={e => setSearch(e.target.value)}/>
           </Input.Group>
-          <span className="text-xs tabular-nums text-muted-foreground">{records.length}{t("/ 500 条")}</span>
+          <span className="text-xs tabular-nums text-muted-foreground">{records.length}{t("/ 150 条")}</span>
         </div>
         <div className="overflow-x-auto">
           <Table framed className="min-w-[600px]">

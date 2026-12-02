@@ -520,22 +520,22 @@ describe('D1-backed public reports and protected administrator workflow',()=>{
     expect((await request('admin','/api/admin/logout',{})).data.isAdmin).toBe(false);
     expect((await request('admin','/api/admin/overview')).status).toBe(401);
   });
-  it('physically evicts old records and keeps the most recent 500 in time order', async()=>{
+  it('physically evicts old records and keeps the most recent 150 in time order', async()=>{
     const base = (await seedLegacyRun('retention',connection)).data;
     const stamp = (n:number)=>new Date(Date.UTC(2060,0,1,0,0,n)).toISOString();
-    for (let chunk=0;chunk<6;chunk++) {
+    for (let chunk=0;chunk<2;chunk++) {
       const statements=[];
-      for(let i=chunk*90;i<Math.min(502,(chunk+1)*90);i++) {
+      for(let i=chunk*90;i<Math.min(152,(chunk+1)*90);i++) {
         statements.push(db.prepare(`INSERT INTO runs(id,owner_id,provider_name,model,protocol,suite,suite_version,status,data,created_at,updated_at)
           VALUES(?, 'retention', 'test','test','auto','quick','test','completed',?,?,?)`).bind('retention-'+i,JSON.stringify({...base,status:'completed'}),stamp(i),stamp(i)));
       }
       await db.batch(statements);
     }
     const entries=(await request('reader','/api/history')).data.records;
-    expect(entries).toHaveLength(500);
-    expect(entries[0].id).toBe('retention-501');
+    expect(entries).toHaveLength(150);
+    expect(entries[0].id).toBe('retention-151');
     expect(entries.at(-1).id).toBe('retention-2');
-    expect(await db.prepare('SELECT COUNT(*) AS n FROM runs').first('n')).toBe(500);
+    expect(await db.prepare('SELECT COUNT(*) AS n FROM runs').first('n')).toBe(150);
     expect(await db.prepare("SELECT id FROM runs WHERE id='retention-1'").first()).toBeNull();
   });
 });

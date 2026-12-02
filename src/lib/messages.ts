@@ -257,7 +257,7 @@ export const messages: Record<string, readonly [string,string]> = {
 '时间':['Time','日時'],
 '筛选记录':['Filter records','記録を絞り込む'],
 '筛选地址、模型或结果':['Filter address, model or result','アドレス、モデル、結果で検索'],
-'/ 500 条':['/ 500 records','/ 500 件'],
+'/ 150 条':['/ 150 records','/ 150 件'],
 '识别结果':['Identification','識別結果'],
 '没有匹配的记录':['No matching records','一致する記録はありません'],
 '暂无检测记录':['No checks yet','検査履歴はありません'],
